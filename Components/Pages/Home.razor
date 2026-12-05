@@ -18,6 +18,7 @@
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
 @inject LocalSession Session
+@inject WebSessionGuard WebSession
 
 <PageTitle>@Title — DocuSearch AI</PageTitle>
 <div class="app-shell">
@@ -167,6 +168,11 @@
         catch (InvalidOperationException)
         {
             Navigation.NavigateTo("/login", forceLoad: true);
+            return;
+        }
+        if (WebSession.IsBound(principal))
+        {
+            Navigation.NavigateTo("/web", forceLoad: true);
             return;
         }
         State.Changed += OnChanged;

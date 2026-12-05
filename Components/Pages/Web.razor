@@ -6,12 +6,13 @@
 @inject LocalSession Session
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject WebSessionGuard WebSession
 
 <PageTitle>Buscador Web — DocuSearch AI</PageTitle>
 
 <div class="web-shell @(sidebarCollapsed ? "sidebar-collapsed" : "")" id="web-shell">
     <header class="web-topbar">
-        <a class="brand" href="/" title="Volver al panel">
+        <a class="brand" href="/web" title="Buscador Web">
             <span class="brand-mark"><AppIcon Name="document" /></span>
             <span>
                 <strong>DocuSearch <em>AI</em></strong>
@@ -20,6 +21,7 @@
         </a>
         <div class="web-topbar-actions">
             <span class="web-connected" role="status"><span class="status-dot"></span>Conectado</span>
+            <a class="button web-logout" href="/account/logout" title="Cerrar sesión">Salir</a>
             <button class="icon-button" title="Modo claro u oscuro" aria-label="Alternar modo claro u oscuro" @onclick="ToggleTheme"><AppIcon Name="theme" /></button>
             @if (State.Data is { } sessionUser)
             {
@@ -86,6 +88,7 @@
             Navigation.NavigateTo("/login", forceLoad: true);
             return;
         }
+        WebSession.Enter(principal);
         State.Changed += OnChanged;
         await State.RunAsync(State.RefreshAsync);
     }

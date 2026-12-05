@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo ejecutivo de DocuSearch AI: agentes, búsqueda con fuentes y control documental.">
+  <title>DocuSearch AI — Demo para gerencia</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <a class="skip-link" href="#stage">Ir al contenido del demo</a>
+
+  <svg hidden aria-hidden="true" width="0" height="0">
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 7.7-8 9-4.6-1.3-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12 2.3 2.3 4.8-5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-audit" viewBox="0 0 24 24"><path d="M5 4h14v17H5zM8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m16 19 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-pipeline" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 6h10M6 8l5 8M18 8l-5 8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 17V9M12 17V5M17 17v-6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3V1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </svg>
+
+  <div class="demo" id="demo">
+    <header class="masthead">
+      <a class="wordmark" href="#top" aria-label="DocuSearch AI">
+        <span class="wordmark-mark"><svg><use href="#i-doc"></use></svg></span>
+        <span><strong>DocuSearch AI</strong><small>Demo para gerencia</small></span>
+      </a>
+      <p class="audience"><b>La memoria documental de la empresa</b> · recorrido guiado de 3 minutos</p>
+      <div class="masthead-actions">
+        <button class="icon-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell" id="top">
+      <aside class="rail" aria-label="Capítulos del demo">
+        <p class="rail-kicker">Recorrido</p>
+        <nav class="chapters">
+          <button class="chapter is-active" type="button" data-go="0"><span class="chapter-num">00</span><span class="chapter-label">Inicio</span></button>
+          <button class="chapter" type="button" data-go="1"><span class="chapter-num">01</span><span class="chapter-label">El problema</span></button>
+          <button class="chapter" type="button" data-go="2"><span class="chapter-num">02</span><span class="chapter-label">La respuesta</span></button>
+          <button class="chapter" type="button" data-go="3"><span class="chapter-num">03</span><span class="chapter-label">Cómo responde</span></button>
+          <button class="chapter" type="button" data-go="4"><span class="chapter-num">04</span><span class="chapter-label">El equipo de agentes</span></button>
+          <button class="chapter" type="button" data-go="5"><span class="chapter-num">05</span><span class="chapter-label">Con fuentes</span></button>
+          <button class="chapter" type="button" data-go="6"><span class="chapter-num">06</span><span class="chapter-label">Herramientas</span></button>
+          <button class="chapter" type="button" data-go="7"><span class="chapter-num">07</span><span class="chapter-label">Control</span></button>
+          <button class="chapter" type="button" data-go="8"><span class="chapter-num">08</span><span class="chapter-label">Cierre</span></button>
+        </nav>
+        <p class="rail-note">Demo guiado.<br><b>No requiere configurar nada.</b></p>
+      </aside>
+
+      <div class="stage-wrap">
+        <main class="stage" id="stage" tabindex="-1">
+          <!-- 00 -->
+          <section class="scene is-active" data-scene="0" data-duration="13000" aria-label="Inicio">
+            <div class="scene-inner hero">
+              <div class="scene-copy">
+                <p class="eyebrow">Demo para gerencia · 3 minutos</p>
+                <h1>La memoria<br><em>de la empresa</em><br>ahora conversa.</h1>
+                <p class="lede">DocuSearch AI encuentra, lee y explica la información de tus expedientes. <strong>Con fuentes, permisos y control.</strong></p>
+                <div class="hero-actions">
+                  <button class="start-btn" type="button" data-action="start">Comenzar recorrido <svg><use href="#i-search"></use></svg></button>
+                  <span class="hero-note">Sin sonido · <b>avanza sola</b></span>
+                </div>
+              </div>
+              <div class="hero-art" aria-hidden="true">
+                <div class="orbit">
+                  <div class="orbit-ring"></div>
+                  <div class="orbit-scan"></div>
+                  <div class="doc-card d1"><small>Contrato</small><span></span><span></span><span></span></div>
+                  <div class="doc-card d2"><small>Informe</small><span></span><span></span><span></span></div>
+                  <div class="doc-card d3"><small>Política</small><span></span><span></span><span></span></div>
+                  <div class="doc-card d4"><small>Acta</small><span></span><span></span><span></span></div>
+                  <div class="answer-panel">
+                    <div class="signal"><i></i>Respuesta con fuentes</div>
+                    <h3>“El plazo es de 30 días.”</h3>
+                    <p>Encontrado en el contrato, página 4. Puedes abrir la fuente y comprobarlo.</p>
+                    <div class="source-row"><span>01</span><span>02</span><span>03</span></div>
+                  </div>
+                  <i class="spark s1"></i><i class="spark s2"></i>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 01 -->
+          <section class="scene" data-scene="1" data-duration="11000" aria-label="El problema">
+            <div class="scene-inner problem">
+              <div class="scene-copy">
+                <p class="eyebrow">El problema</p>
+                <p class="problem-quote">La información está.<br><em>Lo difícil es encontrarla.</em></p>
+                <div class="problem-copy">
+                  <p>Contratos, informes, políticas y actas viven en carpetas distintas. Cada búsqueda depende de la memoria de alguien o consume tiempo que debería dedicarse a decidir.</p>
+                  <p class="caption">El conocimiento ya existe. <b>Falta una forma simple de llegar a él.</b></p>
+                </div>
+              </div>
+              <div class="problem-stack" aria-hidden="true">
+                <div class="problem-sheet p1"><b>Contrato</b><span></span><span></span><span></span><span></span></div>
+                <div class="problem-sheet p2"><b>Informe</b><span></span><span></span><span></span><span></span></div>
+                <div class="problem-sheet p3"><b>Política</b><span></span><span></span><span></span><span></span></div>
+                <div class="problem-sheet p4"><b>Acta</b><span></span><span></span><span></span><span></span></div>
+                <i class="problem-arrow"></i>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 -->
+          <section class="scene" data-scene="2" data-duration="10500" aria-label="La respuesta">
+            <div class="scene-inner solution">
+              <div class="scene-copy">
+                <p class="eyebrow">La solución</p>
+                <h2>Una pregunta.<br>Una respuesta.<br><em>Una fuente.</em></h2>
+                <p class="lede">La gerencia pregunta en lenguaje natural. DocuSearch busca en los expedientes autorizados y responde con un texto claro y la página exacta.</p>
+                <div class="solution-steps">
+                  <div class="solution-step"><b>1</b><div><strong>Busca</strong> <span>en todo el repositorio permitido.</span></div></div>
+                  <div class="solution-step"><b>2</b><div><strong>Lee</strong> <span>los fragmentos que realmente importan.</span></div></div>
+                  <div class="solution-step"><b>3</b><div><strong>Responde</strong> <span>y muestra de dónde salió.</span></div></div>
+                </div>
+                <p class="caption">Sin copiar y pegar. <b>Sin perder el rastro de la fuente.</b></p>
+              </div>
+              <figure class="product-shot">
+                <div class="shot-bar"><i></i><i></i><i></i><span>DocuSearch AI · Panel ejecutivo</span></div>
+                <img src="assets/dashboard.png" alt="Panel ejecutivo de DocuSearch AI con indicadores de expedientes, agentes y actividad">
+                <figcaption class="shot-label">Una sola entrada</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <!-- 03 -->
+          <section class="scene" data-scene="3" data-duration="11000" aria-label="Cómo responde">
+            <div class="scene-inner flow">
+              <div class="scene-copy">
+                <p class="eyebrow">Cómo responde</p>
+                <h2>Primero busca.<br>Después responde.</h2>
+                <div class="flowline">
+                  <div class="flow-step" style="--i:0"><span class="flow-index">01</span><div><h3>Entiende la pregunta</h3><p>La convierte en una búsqueda útil, aunque no uses las palabras exactas del documento.</p></div></div>
+                  <div class="flow-step" style="--i:1"><span class="flow-index">02</span><div><h3>Recupera los fragmentos</h3><p>Combina búsqueda semántica y por palabras clave. No depende de una sola forma de buscar.</p></div></div>
+                  <div class="flow-step" style="--i:2"><span class="flow-index">03</span><div><h3>Redacta con contexto</h3><p>El agente Redactor convierte los fragmentos en una respuesta breve, clara y explicativa.</p></div></div>
+                  <div class="flow-step" style="--i:3"><span class="flow-index">04</span><div><h3>Verifica las citas</h3><p>El agente Verificador revisa que cada fuente exista y que el documento sea visible para ti.</p></div></div>
+                </div>
+              </div>
+              <div class="flow-visual">
+                <figure class="product-shot">
+                  <div class="shot-bar"><i></i><i></i><i></i><span>DocuSearch AI · Buscador y asistente</span></div>
+                  <img src="assets/search.png" alt="Buscador de DocuSearch AI con panel de asistente y fuentes">
+                  <figcaption class="shot-label">Búsqueda híbrida</figcaption>
+                </figure>
+                <p class="caption"><b>No es un chat que inventa.</b> Es un asistente que consulta tus documentos antes de responder.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 04 -->
+          <section class="scene" data-scene="4" data-duration="14500" aria-label="El equipo de agentes">
+            <div class="scene-inner agents-scene">
+              <div class="agents-head">
+                <div class="scene-copy">
+                  <p class="eyebrow">El equipo</p>
+                  <h2>Siete agentes.<br>Una sola respuesta.</h2>
+                  <p class="lede">Cada agente tiene una tarea concreta. Algunos usan IA para redactar; otros usan reglas para verificar. Juntos reducen el trabajo manual y dejan evidencia.</p>
+                </div>
+                <div class="agents-count"><strong>7</strong>agentes activos<br>en el flujo documental</div>
+              </div>
+              <div class="agent-grid">
+                <article class="agent-card is-pulse" style="--agent:var(--coral);--i:0"><div class="agent-meta"><span>AG-03</span>reglas</div><h3>Recuperador</h3><p>Encuentra los fragmentos relevantes y los ordena por utilidad.</p><span class="agent-kind">Búsqueda</span></article>
+                <article class="agent-card is-pulse is-core" style="--agent:var(--gold);--i:1"><div class="agent-meta"><span>AG-04</span>IA generativa</div><h3>Redactor</h3><p>Convierte las fuentes en una respuesta clara, con citas y sin códigos internos.</p><span class="agent-kind">Respuesta</span></article>
+                <article class="agent-card is-pulse" style="--agent:var(--mint);--i:2"><div class="agent-meta"><span>AG-02</span>reglas</div><h3>Verificador</h3><p>Comprueba que cada cita exista y que el usuario pueda verla.</p><span class="agent-kind">Control</span></article>
+                <article class="agent-card" style="--agent:var(--gold);--i:3"><div class="agent-meta"><span>AG-01</span>IA generativa</div><h3>Catalogador</h3><p>Propone la ficha de metadatos de un expediente bajo petición.</p><span class="agent-kind">Carga</span></article>
+                <article class="agent-card" style="--agent:var(--mint);--i:4"><div class="agent-meta"><span>AG-05</span>reglas</div><h3>Auditor</h3><p>Revisa accesos, integridad y cambios en la bitácora.</p><span class="agent-kind">Auditoría</span></article>
+                <article class="agent-card" style="--agent:var(--coral);--i:5"><div class="agent-meta"><span>AG-06</span>reglas</div><h3>Observador</h3><p>Mide la calidad, la latencia y el uso de la IA.</p><span class="agent-kind">Operación</span></article>
+                <article class="agent-card" style="--agent:var(--mint);--i:6"><div class="agent-meta"><span>AG-10</span>reglas</div><h3>Inspector</h3><p>Detecta duplicados, páginas sin texto e índices desactualizados.</p><span class="agent-kind">Calidad</span></article>
+              </div>
+              <div class="agent-legend"><span class="ia"><i></i>Usa IA para redactar</span><span class="rules"><i></i>Usa reglas para comprobar</span><span class="flow"><i></i>Recuperar → Redactar → Verificar</span></div>
+            </div>
+          </section>
+
+          <!-- 05 -->
+          <section class="scene" data-scene="5" data-duration="11500" aria-label="Con fuentes">
+            <div class="scene-inner evidence">
+              <div class="scene-copy">
+                <p class="eyebrow">Confianza</p>
+                <h2>Una respuesta<br>que se puede<br><em>comprobar.</em></h2>
+                <p class="lede">El sistema no pide confianza ciega. Cada afirmación relevante llega con su fuente y su página para que cualquiera pueda revisarla.</p>
+                <div class="evidence-list">
+                  <div class="evidence-item"><b>01</b><div><strong>Fuente visible</strong><span>La respuesta y la cita aparecen juntas.</span></div></div>
+                  <div class="evidence-item"><b>02</b><div><strong>Permisos respetados</strong><span>Solo se muestran expedientes que tu rol puede leer.</span></div></div>
+                  <div class="evidence-item"><b>03</b><div><strong>Sin cobertura, no inventa</strong><span>Si no hay información suficiente, lo dice.</span></div></div>
+                </div>
+              </div>
+              <figure class="product-shot">
+                <div class="shot-bar"><i></i><i></i><i></i><span>DocuSearch AI · Agentes de la última respuesta</span></div>
+                <img src="assets/agent.png" alt="Asistente de DocuSearch AI mostrando la respuesta y las fuentes consultadas">
+                <figcaption class="shot-label">Trazable por diseño</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <!-- 06 -->
+          <section class="scene" data-scene="6" data-duration="12500" aria-label="Herramientas">
+            <div class="scene-inner tools">
+              <div class="tools-layout">
+                <div class="tools-intro">
+                  <p class="eyebrow">Lo que ya funciona</p>
+                  <h2>Herramientas<br>que trabajan<br>en silencio.</h2>
+                  <p class="lede">No es una idea en una diapositiva. Es una aplicación con piezas reales para cargar, buscar, responder, controlar y medir.</p>
+                  <div class="tool-list">
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-upload"></use></svg></span><div><h3>Carga e ingesta</h3><p>PDF, extracción, metadatos y control de duplicados.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-search"></use></svg></span><div><h3>Búsqueda híbrida</h3><p>Palabras clave + significado, con fragmentos y citas.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-agent"></use></svg></span><div><h3>Agentes en equipo</h3><p>Recuperar, redactar y verificar en un flujo coordinado.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-plug"></use></svg></span><div><h3>Conexión con otras herramientas</h3><p>Lectura controlada desde sistemas externos.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-shield"></use></svg></span><div><h3>Permisos por rol</h3><p>Cada persona ve solo lo que le corresponde.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-audit"></use></svg></span><div><h3>Auditoría y aprobaciones</h3><p>Quién hizo qué, con doble control en acciones sensibles.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-chart"></use></svg></span><div><h3>Consumo de IA</h3><p>Tokens, coste, latencia y presupuesto visible.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-lock"></use></svg></span><div><h3>Índice al día</h3><p>Cobertura, páginas indexadas y reindexación.</p></div></div>
+                  </div>
+                  <p class="tool-note"><b>Todo en una misma app.</b> Sin saltar entre herramientas inconexas.</p>
+                </div>
+                <figure class="product-shot tools-shot">
+                  <div class="shot-bar"><i></i><i></i><i></i><span>DocuSearch AI · Pipeline documental</span></div>
+                  <img src="assets/pipeline.png" alt="Pipeline de procesamiento documental con fases e integración RAG">
+                  <figcaption class="shot-label">Carga → índice → respuesta</figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07 -->
+          <section class="scene" data-scene="7" data-duration="12000" aria-label="Control">
+            <div class="scene-inner control">
+              <div class="scene-copy">
+                <p class="eyebrow">Gobernanza</p>
+                <h2>La información correcta.<br><em>Para la persona correcta.</em></h2>
+                <p class="lede">La comodidad no puede costar control. DocuSearch aplica permisos, registra actividad y separa las acciones sensibles.</p>
+                <div class="control-points">
+                  <div class="control-point"><i>01</i><div><strong>Permisos por rol y confidencialidad</strong><span>Administración, gestión, consulta y auditoría tienen alcances distintos.</span></div></div>
+                  <div class="control-point"><i>02</i><div><strong>Bitácora de auditoría</strong><span>Las operaciones relevantes quedan registradas y son consultables.</span></div></div>
+                  <div class="control-point"><i>03</i><div><strong>Doble control</strong><span>Las acciones sensibles pueden requerir aprobación de otra persona.</span></div></div>
+                </div>
+              </div>
+              <div class="control-visual">
+                <figure class="product-shot">
+                  <div class="shot-bar"><i></i><i></i><i></i><span>DocuSearch AI · Administración y permisos</span></div>
+                  <img src="assets/admin.png" alt="Panel de administración de usuarios, roles y gobernanza">
+                </figure>
+                <figure class="product-shot">
+                  <div class="shot-bar"><i></i><i></i><i></i><span>DocuSearch AI · Auditoría</span></div>
+                  <img src="assets/audit.png" alt="Bitácora de auditoría con eventos y aprobaciones">
+                </figure>
+                <blockquote class="control-quote">“La IA propone. Las reglas de la empresa deciden qué se muestra.”<small>Principio de diseño de DocuSearch AI</small></blockquote>
+              </div>
+            </div>
+          </section>
+
+          <!-- 08 -->
+          <section class="scene" data-scene="8" data-duration="15000" aria-label="Cierre">
+            <div class="scene-inner closing">
+              <p class="eyebrow">Lo que cambia</p>
+              <h2>Menos tiempo buscando.<br><em>Más tiempo decidiendo.</em></h2>
+              <p class="closing-lede">DocuSearch AI no reemplaza el criterio de la gerencia. Le da una forma más rápida y confiable de llegar a la información que ya existe.</p>
+              <div class="outcomes">
+                <div class="outcome"><b>Una sola entrada</b><span>Expedientes, búsqueda, agentes y control en un mismo lugar.</span></div>
+                <div class="outcome"><b>Respuestas con fuente</b><span>La confianza se construye sobre evidencia revisable.</span></div>
+                <div class="outcome"><b>Control desde el primer día</b><span>Permisos, auditoría y coste de IA visibles para administración.</span></div>
+              </div>
+              <div class="closing-actions">
+                <a class="start-btn" href="http://127.0.0.1:5068/web" target="_blank" rel="noopener">Abrir el buscador web <svg><use href="#i-search"></use></svg></a>
+                <button class="ghost-btn" type="button" data-go="0">Volver a empezar</button>
+              </div>
+              <p class="closing-note">Demo preparado con la aplicación real · <b>DocuSearch AI</b></p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <footer class="controls" aria-label="Controles del demo">
+      <button class="nav-btn" type="button" data-action="prev" aria-label="Escena anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+      <button class="nav-btn play-btn" type="button" data-action="toggle" aria-label="Reproducir o pausar demo"><svg data-play-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></button>
+      <div class="progress-shell">
+        <div class="scene-progress" role="progressbar" aria-label="Progreso del demo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <div class="scene-meta"><span><strong id="current-label">Inicio</strong> · <span id="current-index">00 / 08</span></span><span id="next-label">Pulsa comenzar</span></div>
+      </div>
+      <span class="soundless">demo sin audio</span>
+      <button class="next-btn" type="button" data-action="next">Siguiente <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+      <button class="nav-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </footer>
+  </div>
+
+  <script src="demo.js"></script>
+</body>
+</html>
