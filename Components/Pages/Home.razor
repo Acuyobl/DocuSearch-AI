@@ -18,7 +18,6 @@
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
 @inject LocalSession Session
-@inject WebSessionGuard WebSession
 
 <PageTitle>@Title — DocuSearch AI</PageTitle>
 <div class="app-shell">
@@ -38,6 +37,7 @@
             @if (State.Data is { } sessionUser)
             {
                 <span class="profile @sessionUser.Actor.Role" title="@sessionUser.Actor.Email"><span><AppIcon Name="user" /> @sessionUser.Actor.Name</span><small>@Catalog.RoleLabel(sessionUser.Actor.Role)</small></span>
+                <a class="button web-entry" href="/web" title="Abrir el Buscador Web" aria-label="Abrir el Buscador Web"><AppIcon Name="search" />Buscador web</a>
                 <a class="button" href="/account/logout" title="Cerrar sesión" aria-label="Cerrar sesión">Salir</a>
             }
             @if (State.Data is { } snapshot && Permissions.CanWrite(snapshot.Actor))
@@ -168,11 +168,6 @@
         catch (InvalidOperationException)
         {
             Navigation.NavigateTo("/login", forceLoad: true);
-            return;
-        }
-        if (WebSession.IsBound(principal))
-        {
-            Navigation.NavigateTo("/web", forceLoad: true);
             return;
         }
         State.Changed += OnChanged;

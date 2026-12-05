@@ -51,7 +51,6 @@ builder.Services.AddScoped<AuthenticationStateProvider, ServerAuthenticationStat
 // y con límite una inundación de entradas impediría registrarlos. Cada entrada lleva su caducidad.
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<AssistantMemory>();
-builder.Services.AddSingleton<WebSessionGuard>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -678,12 +677,11 @@ app.MapPost("/account/login", async (HttpContext context, IAntiforgery antiforge
     return Results.Redirect(target);
 }).RequireRateLimiting("login");
 
-app.MapGet("/account/logout", async (HttpContext context, IDbContextFactory<AppDbContext> factory, AssistantMemory memory, WebSessionGuard webSession) =>
+app.MapGet("/account/logout", async (HttpContext context, IDbContextFactory<AppDbContext> factory, AssistantMemory memory) =>
 {
     if (context.User.Identity?.IsAuthenticated == true)
     {
         // La conversación del asistente y el estado del buscador mueren con la sesión.
-        webSession.Exit(context.User);
         if (context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId)
             memory.ClearSession(userId, context.User.FindFirstValue(AuthService.SessionClaim));
         try

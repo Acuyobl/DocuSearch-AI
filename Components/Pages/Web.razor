@@ -6,7 +6,6 @@
 @inject LocalSession Session
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
-@inject WebSessionGuard WebSession
 
 <PageTitle>Buscador Web — DocuSearch AI</PageTitle>
 
@@ -88,7 +87,6 @@
             Navigation.NavigateTo("/login", forceLoad: true);
             return;
         }
-        WebSession.Enter(principal);
         State.Changed += OnChanged;
         await State.RunAsync(State.RefreshAsync);
     }
