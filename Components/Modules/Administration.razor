@@ -3,14 +3,17 @@
 @inject LegacyImport Importer
 @inject IJSRuntime JS
 @inject Microsoft.Extensions.Options.IOptions<GovernanceOptions> Governance
+@inject EngineSwitches Switches
+@inject AssistantRuntime Runtime
+@inject DeepSeekClient DeepSeek
 @{ var snapshot = State.Data ?? throw new InvalidOperationException("No hay datos de administración cargados."); }
 <div class="module-page administration-page">
 <ModuleHeading Banner="true" Icon="rbac" Badge="Centro de Gobernanza Corporativa & Seguridad" Title="Administración de Usuarios, RBAC & Departamentos" Description="Gestión de perfiles locales, asignación de privilegios y límites de almacenamiento.">
 <div class="admin-heading-tools">
     <a class="button web-link" href="/web" target="_blank" rel="noopener" title="Abrir el buscador y asistente en una página independiente" aria-label="Abrir buscador Web"><AppIcon Name="search" />Web</a>
     <div class="segmented-control admin-tabs">
-        @foreach (var tab in new[] { "Usuarios", "Departamentos", "Permisos", "Gobernanza", "Migración y datos" })
-        { <button aria-pressed="@(active == tab)" class="@(active == tab ? "active" : "")" @onclick="() => active = tab"><AppIcon Name="@(tab == "Usuarios" ? "rbac" : tab == "Departamentos" ? "management" : tab == "Permisos" ? "audit" : tab == "Gobernanza" ? "lock" : "storage")" />@(tab == "Permisos" ? "Matriz RBAC" : tab)</button> }
+        @foreach (var tab in new[] { "Usuarios", "Departamentos", "Permisos", "Gobernanza", "Motores IA", "Migración y datos" })
+        { <button aria-pressed="@(active == tab)" class="@(active == tab ? "active" : "")" @onclick="() => active = tab"><AppIcon Name="@(tab == "Usuarios" ? "rbac" : tab == "Departamentos" ? "management" : tab == "Permisos" ? "audit" : tab == "Gobernanza" ? "lock" : tab == "Motores IA" ? "agent" : "storage")" />@(tab == "Permisos" ? "Matriz RBAC" : tab)</button> }
     </div>
 </div>
 </ModuleHeading>
@@ -60,6 +63,36 @@ else if (active == "Gobernanza")
         <h3>Acciones que requieren aprobación</h3>
         <ul>@foreach (var action in Governance.Value.SensitiveActions) { <li>@SensitiveAction.Label(action) <code>@action</code></li> }</ul>
         <p><small>Pide administración general y aprueba otra persona con rol de auditoría (o con administración general). Las solicitudes vencen a las @Governance.Value.ApprovalExpiryHours h. Con el doble control desactivado, las acciones se aplican directamente y solo quedan en la bitácora.</small></p>
+    </section>
+}
+else if (active == "Motores IA")
+{
+    <section class="panel">
+        <h2><AppIcon Name="agent" />Motores de IA</h2>
+        <p>Motor activo del asistente: <strong>@Runtime.Describe(Runtime.Active)</strong></p>
+        <div class="table-scroll"><table class="module-table">
+            <thead><tr><th>Motor</th><th>Estado</th><th>Uso</th><th></th></tr></thead>
+            <tbody>
+                <tr>
+                    <td><strong>DeepSeek · API directa (pago)</strong><br /><small>Modelo @DeepSeek.Model.</small></td>
+                    <td><span class="badge @(DeepSeek.Enabled ? "success" : "warning")">@(DeepSeek.Enabled ? "Configurado" : "Sin clave")</span></td>
+                    <td><small>La clave se configura en el servidor (<code>DeepSeek__ApiKey</code>), nunca desde la interfaz.</small></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><strong>OpenCode</strong><br /><small>Servidor de modelos y LangGraph.</small></td>
+                    <td><span class="badge @(Switches.OpenCodeEnabled ? "success" : "warning")">@(Switches.OpenCodeEnabled ? "Activado" : "Desactivado")</span></td>
+                    <td><small>Con OpenCode activo, sus modelos aparecen en el selector del asistente; si se desactiva, queda el modo extractivo.</small></td>
+                    <td>
+                        @if (Permissions.CanAdmin(snapshot.Actor))
+                        {
+                            <button disabled="@State.Busy" class="@(Switches.OpenCodeEnabled ? "danger" : "primary")" @onclick="ToggleOpenCode">@(Switches.OpenCodeEnabled ? "Desactivar" : "Activar")</button>
+                        }
+                    </td>
+                </tr>
+            </tbody>
+        </table></div>
+        <p><small>El cambio se guarda en SQL Server y queda en la bitácora (acción <code>CONFIG</code>). Se aplica a todas las consultas sin reiniciar.</small></p>
     </section>
 }
 else if (active == "Permisos")
@@ -120,6 +153,15 @@ else
 }
 @code {
     private string active = "Usuarios";
+
+    protected override async Task OnInitializedAsync() => await Switches.EnsureLoadedAsync();
+
+    private Task ToggleOpenCode() => State.RunAsync(async () =>
+    {
+        var enabled = !Switches.OpenCodeEnabled;
+        await Switches.SetOpenCodeAsync(enabled, State.Data!.Actor);
+        await Runtime.RefreshAsync(force: true);
+    }, Switches.OpenCodeEnabled ? "OpenCode desactivado." : "OpenCode activado.");
     private static readonly (string Label, Func<AppUser, bool> Allowed)[] Matrix = [
         ("Dashboard Ejecutivo", _ => true),
         ("Gestión y Búsqueda de Expedientes", _ => true),

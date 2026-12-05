@@ -2,6 +2,7 @@
 @inject LocalAgent Agent
 @inject IJSRuntime JS
 @inject OpenCodeClient OpenCode
+@inject DeepSeekClient DeepSeek
 @inject AssistantRuntime Runtime
 @inject RagQueryService Rag
 @inject AssistantMemory Memory
@@ -143,11 +144,12 @@ else if (!Active.Available)
     private string EngineShort => Active.Engine.ToLowerInvariant() switch
     {
         "opencode" => string.IsNullOrWhiteSpace(Active.ModelId) ? "OpenCode" : Active.ModelId,
+        "deepseek" => $"DeepSeek · {Active.ModelId}",
         _ => "Extractivo local"
     } + (modelVerified ? "" : " · sin verificar");
     private string EngineDisclaimer => Active.Engine.ToLowerInvariant() switch
     {
-        "opencode" => "La IA puede cometer errores: verifica las citas.",
+        "opencode" or "deepseek" => "La IA puede cometer errores: verifica las citas.",
         _ => "Respuestas extractivas, sin modelo generativo."
     };
     private sealed record ChatMessage(bool IsUser, string Text, List<SearchHit> Sources, string Provider = "", bool Numbered = false,
@@ -182,6 +184,9 @@ else if (!Active.Available)
             case "opencode":
                 if (!OpenCode.Enabled) throw new InvalidOperationException("OpenCode está desactivado en la configuración (OpenCode:Enabled).");
                 await OpenCode.CheckAsync(Active.Agent);
+                break;
+            case "deepseek":
+                await DeepSeek.CheckAsync();
                 break;
         }
         modelVerified = true;

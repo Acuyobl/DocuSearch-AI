@@ -104,7 +104,7 @@
                     <thead><tr><th>Fecha</th><th>Función</th><th>Modelo</th><th>Tokens</th><th>Coste</th><th>Latencia</th><th>Estado</th><th>Usuario</th></tr></thead>
                     <tbody>@foreach (var row in r.Recent)
                     {
-                        <tr><td>@row.CreatedUtc.ToLocalTime().ToString("dd/MM HH:mm:ss")</td><td>@FeatureLabel(row.Feature)<small>@row.PromptTemplateKey · v@row.PromptVersion</small></td>
+                        <tr><td>@row.CreatedUtc.ToLocalTime().ToString("dd/MM HH:mm:ss")</td><td>@FeatureLabel(row.Feature)<small>@row.PromptTemplateKey · v@(row.PromptVersion)</small></td>
                             <td>@row.Provider<small>@row.Model</small></td>
                             <td>@((row.TokensIn + row.TokensOut).ToString("N0"))@(row.TokensEstimated ? " (est.)" : "")</td>
                             <td>@AiBudgetMath.FormatMicroUsd(row.CostMicroUsd)</td><td>@row.LatencyMs.ToString("N0") ms</td>

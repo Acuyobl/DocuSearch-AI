@@ -1,67 +1,83 @@
-# MCP en DocuSearch AI — revisión, prompt y guía de implementación
+# MCP en DocuSearch AI — estado e implementación
 
-> **Estado: Fase 1 y Fase 2 implementadas.** Servidor stdio `DocuSearch.Mcp`, endpoint
-> HTTP `/mcp`, tokens por usuario en SQL (`McpApiTokens`, hash SHA-256), expiración,
-> revocación, endpoints administrativos y rate limit. Ver `DocuSearch.Mcp/README.md`,
-> `tests/mcp/smoke.py` y `tests/mcp/http_smoke.py`.
+> **Estado verificado:** 28/11/2026.
+>
+> El servidor MCP está implementado en dos transportes: **stdio** (`DocuSearch.Mcp`) y
+> **HTTP** (`/mcp` en la app). Es de solo lectura, reutiliza el RBAC de DocuSearch y
+> registra cada llamada como `MCP_TOOL`. El HTTP está desactivado por defecto
+> (`Mcp:Http:Enabled=false`).
 
-## 1. Qué es MCP
+## 1. Resumen
 
-**Model Context Protocol (MCP)** es un protocolo abierto, basado en JSON-RPC, que permite a un cliente de IA (Claude Desktop, OpenCode, Cursor, un agente propio) descubrir y ejecutar:
+MCP (**Model Context Protocol**) es la capa de contrato entre un cliente de IA
+(OpenCode, Claude Desktop, Cursor, un agente propio) y las capacidades autorizadas
+de DocuSearch. No es un modelo, no sustituye a RAG, RBAC ni AG-02 y no añade
+herramientas de escritura.
 
-- **Tools**: funciones con parámetros y resultado estructurado. Ejemplo: `search_documents`.
-- **Resources**: datos de solo lectura identificados por URI. Ejemplo: `docusearch://documents/CNT-2026-...`.
-- **Prompts**: plantillas reutilizables. Ejemplo: `resume-expediente`.
+| Capacidad | Estado |
+|---|---|
+| Servidor stdio `DocuSearch.Mcp` | Implementado |
+| Endpoint HTTP `/mcp` | Implementado, desactivado por defecto |
+| Tools read-only | Implementadas: 4 |
+| Identidad stdio | `DOCUSEARCH_MCP_USER` |
+| Identidad HTTP | Bearer token por usuario en SQL; fallback de configuración local |
+| RBAC | `DocumentService`/`Permissions` en cada llamada |
+| Auditoría | `MCP_TOOL` por llamada, sin contenido documental |
+| Rate limit HTTP | `Mcp:RateLimitPerMinute`, 60/min por usuario/IP |
+| Escritura/administración por MCP | No implementada; prohibida por diseño |
 
-MCP no es un modelo ni un orquestador. Es la **capa de contrato** entre el cliente y las capacidades autorizadas del servidor. En DocuSearch debe complementar, no sustituir, el RAG, el RBAC ni AG-02.
-
-## 2. Revisión de procesos
-
-| Proceso | ¿MCP aporta? | Decisión |
-|---|---|---|
-| Búsqueda documental autorizada | Sí, alta | **Fase 1**: tool `search_documents` |
-| Lectura de una página concreta | Sí, alta | **Fase 1**: tool `get_document_page` |
-| Listado de expedientes accesibles | Sí, media | **Fase 1**: tool `list_documents` |
-| RAG completo con respuesta generada | Sí, con coste | **Fase 1 opcional**: `rag_query` |
-| Resumen/análisis con LangGraph | Parcial | No exponer inicialmente; puede invocar coste/latencia |
-| Carga de documentos | No | Solo UI/API autenticada; nunca MCP en MVP |
-| Borrado/cambio de metadatos | No | Requiere aprobación dual; nunca MCP |
-| Aprobaciones/rechazos | No | Solo UI auth; MCP de escritura es alto riesgo |
-| Administración de usuarios/roles | No | Nunca MCP |
-| Auditoría | Sí, solo lectura | Fase 2: `get_audit_summary` para auditor/admin |
-| Métricas/observabilidad | Sí, solo lectura | Fase 2: `get_rag_metrics` |
-| Herramientas internas de LangGraph | Riesgo alto | **No** en el MVP: el grafo es deliberadamente sin tools |
-
-### Decisión recomendada
-
-**Fase 1:** servidor MCP local por **stdio**, de solo lectura, con identidad fijada en configuración del servidor (no en el cliente) y RBAC reutilizado. Se registra en OpenCode como servidor MCP local.
-
-**Fase 2:** transporte HTTP con **tokens bearer por usuario** (hash en SQL, scopes), para Claude Desktop/Cursor/otros clientes. No reutilizar cookies de la web ni permitir identidad enviada por el cliente.
-
-**No hacer:** MCP con escritura, aprobaciones, SQL libre, shell o tool-calling dentro de LangGraph en esta etapa.
-
-## 3. Arquitectura Fase 1
+## 2. Arquitectura real
 
 ```text
-Cliente MCP (OpenCode / Claude Desktop)
-        │  stdio JSON-RPC
-        ▼
-DocuSearch.Mcp (proceso .NET separado)
-  ├─ identidad única desde configuración/entorno: DOCUSEARCH_MCP_USER
-  ├─ LocalSession.SignIn(claims del usuario activo)
-  ├─ DocumentService.LoadAsync()  ← filtro RBAC existente
-  ├─ herramientas read-only
-  │    ├─ list_documents
-  │    ├─ search_documents
-  │    ├─ get_document_page
-  │    └─ rag_query (opcional)
-  ├─ auditoría de cada tool call
-  └─ nunca escribe documentos
+Cliente MCP
+  ├─ stdio: DocuSearch.Mcp (proceso .NET)
+  │    └─ DOCUSEARCH_MCP_USER + DOCUSEARCH_MCP_CONNECTION
+  │
+  └─ HTTP: POST /mcp
+       └─ Bearer dsmcp_… → McpHttpAuth → McpTokenService → SQL
+
+                    ▼
+             McpIdentity
+       stdio: variable de entorno
+       HTTP: claims del token validado
+                    ▼
+       ReadOnlyDocumentTools
+       ├─ list_documents
+       ├─ search_documents
+       ├─ get_document_page
+       └─ rag_query
+                    ▼
+       DocumentService.LoadAsync()
+       Permissions.CanRead() / RBAC real
+                    ▼
+       JSON + evento de auditoría MCP_TOOL
 ```
 
-La identidad **no** se recibe en los argumentos. Un cliente no puede pedir “actúa como admin”. El proceso MCP tiene un usuario configurado por el operador y hereda exactamente los permisos de ese usuario.
+### Ubicación de archivos
 
-## 4. Herramientas propuestas
+```text
+DocuSearch.Mcp/
+├─ Program.cs                  # host stdio + DI
+├─ DocuSearch.Mcp.csproj
+├─ opencode.sample.json
+├─ opencode.remote.sample.json
+└─ README.md
+
+Services/Mcp/
+├─ ReadOnlyDocumentTools.cs    # las 4 tools
+├─ McpIdentity.cs              # identidad stdio/HTTP
+├─ McpHttpAuth.cs              # validación Bearer
+├─ McpHttpOptions.cs           # configuración HTTP
+└─ McpTokenService.cs          # tokens, hash, expiración y revocación
+
+Data/Migrations/20261120143619_McpApiTokens.cs
+tests/mcp/
+```
+
+## 3. Tools y contrato actual
+
+Todas las tools reciben la identidad del servidor o del token. **Ninguna acepta
+usuario, rol, departamento, SQL ni ruta de archivo como argumento.**
 
 ### `list_documents`
 
@@ -69,85 +85,120 @@ La identidad **no** se recibe en los argumentos. Un cliente no puede pedir “ac
 { "limit": 20 }
 ```
 
-Devuelve solo documentos legibles: código, título, departamento, confidencialidad, páginas y resumen. No devuelve el texto completo.
+- `limit`: 1–20; por defecto 20.
+- Devuelve metadatos de documentos legibles: `internalCode`, `title`, `department`,
+  `confidentiality`, `pageCount`, `category`.
+- No devuelve texto completo.
 
 ### `search_documents`
 
 ```json
-{ "query": "SLA 99.99%", "limit": 8 }
+{ "query": "nivel de servicio", "limit": 8 }
 ```
 
-Devuelve como máximo 8 resultados: código, título, página, fragmento truncado, score y si el usuario puede abrirlo. Debe usar el mismo retrieval híbrido y filtro que el buscador.
+- `query`: 1–2000 caracteres.
+- `limit`: 1–20; por defecto 8.
+- Usa `LocalSearch` **léxico** sobre el snapshot autorizado. No usa Pinecone ni el
+  retrieval híbrido del asistente.
+- Cada hit devuelve `internalCode`, `title`, `pageNumber`, `snippet` (máximo 500
+  caracteres) y `score`.
 
 ### `get_document_page`
 
 ```json
-{ "documentCode": "CNT-2026-...", "page": 4 }
+{ "documentCode": "CNT-2026-…", "page": 4 }
 ```
 
-Devuelve el texto extraído **solo si `Permissions.CanRead`** lo permite. Valida página existente y limita el tamaño de respuesta.
+- `documentCode`: obligatorio.
+- `page`: 1–1000 y existente en el documento.
+- Devuelve `internalCode`, `title`, `pageNumber` y `text` (máximo 20 000 caracteres).
+- Si el documento no es legible: `{ "error": "not_authorized" }` sin revelar si existe.
 
-### `rag_query` (opcional)
+### `rag_query`
 
 ```json
-{ "question": "Resume el contrato", "generate": false }
+{ "question": "¿Qué nivel de servicio garantiza el contrato?" }
 ```
 
-Reutiliza `RagQueryService`. Si `generate=true`, consume OpenCode/DeepSeek y aplica AG-02. En Fase 1 se recomienda `generate=false` para evitar coste y salida no verificada.
+- `question`: 1–2000 caracteres.
+- Devuelve una respuesta **extractiva** generada por `LocalAgent.AnswerFromSources`.
+- No llama a OpenCode, DeepSeek ni LangGraph.
+- Incluye `text` y `sources`; cada fuente se limita a 500 caracteres de snippet.
+- No existe el parámetro `generate` que aparecía en la propuesta inicial.
 
-### Fase 2
+## 4. Identidad y tokens
 
-- `get_audit_summary` (auditor/admin).
-- `get_rag_metrics` (auditor/admin).
-- `get_document_metadata` (sin texto).
-- Recursos URI: `docusearch://documents/{code}`, `docusearch://audit/recent`.
+### stdio
 
-## 5. Reglas de seguridad obligatorias
+- `DOCUSEARCH_MCP_USER`: correo de un usuario activo en `Users`.
+- `DOCUSEARCH_MCP_CONNECTION` o `ConnectionStrings__Documents`: cadena SQL.
+- El rol y departamento se leen de SQL; no se aceptan desde el cliente.
 
-1. **Read-only**: ningún tool de escritura, borrado, aprobación, usuario o SQL.
-2. **Identidad del servidor**: `Mcp:UserEmail`/`DOCUSEARCH_MCP_USER`; nunca un argumento de tool.
-3. **RBAC en cada llamada**: recalcular `DocumentService.LoadAsync` o `Permissions.CanRead`; no confiar en caché de sesión.
-4. **Límites**: query ≤ 2000 caracteres, `limit` 1–20, página 1–1000, respuesta ≤ 100 KB.
-5. **Sin fuga de contenido**: logs solo con código de documento y metadatos, no texto, salvo `AuditContent=true`.
-6. **Auditoría**: registrar `MCP_TOOL` con tool, usuario, duración y resultado; nunca el texto completo.
-7. **Sin secretos**: no registrar el token/API key ni el secreto TOTP.
-8. **Rate limit**: por usuario y por herramienta; `rag_query` es la más costosa.
-9. **Prompt injection**: el texto de documentos es dato, no instrucción; no ejecutar órdenes contenidas en páginas.
-10. **Errores seguros**: devolver “no autorizado” sin revelar la existencia de un documento clasificado.
+### HTTP
 
-## 6. Estructura de archivos propuesta
+- Cabecera `Authorization: Bearer dsmcp_…`.
+- `McpTokenService` busca el **SHA-256** en `McpApiTokens`, comprueba revocación,
+  expiración y que el usuario siga activo, y actualiza `LastUsedUtc`.
+- La respuesta `POST /api/mcp/tokens` sample el token una sola vez; no se guarda en claro.
+- El token se crea con `scopes = "documents:read"`. **Hoy los scopes se almacenan
+  como metadato, pero no se aplican por tool**; el control efectivo es RBAC.
+- `Mcp__Http__User`/`Mcp__Http__Token` existen solo como compatibilidad de arranque
+  local. Para producción, usar tokens de la API.
+
+Endpoints administrativos (cookie de administración):
 
 ```text
-DocuSearch.sln
-├─ DocuSearch.csproj                     # app existente
-├─ DocuSearch.Mcp/
-│  ├─ DocuSearch.Mcp.csproj              # net10.0, ModelContextProtocol 2.2.0
-│  ├─ Program.cs                         # stdio server + DI
-│  ├─ McpIdentity.cs                     # carga usuario activo y claims
-│  ├─ McpTools.cs                        # [McpServerToolType]
-│  ├─ McpOptions.cs                      # UserEmail, MaxResults, etc.
-│  └─ README.md
-├─ Services/Mcp/                         # (Fase 2 HTTP)
-│  ├─ McpApiToken.cs
-│  ├─ McpTokenService.cs
-│  └─ McpHttpTools.cs
-└─ Data/Migrations/...                   # tabla McpApiTokens en Fase 2
+GET    /api/mcp/tokens
+POST   /api/mcp/tokens
+DELETE /api/mcp/tokens/{id}
 ```
 
-## 7. OpenCode: registro del servidor MCP
+## 5. Configuración
 
-En `~/.config/opencode/opencode.json`:
+`appsettings.json`:
+
+```json
+"Mcp": {
+  "Http": {
+    "Enabled": false
+  },
+  "RateLimitPerMinute": 60
+}
+```
+
+Variables útiles:
+
+```powershell
+$env:Mcp__Http__Enabled = "true"
+$env:Mcp__RateLimitPerMinute = "60"
+```
+
+El rate limit se aplica a `/mcp` por correo del usuario o, si no hay correo, por IP.
+No es un límite independiente por tool.
+
+## 6. RBAC, auditoría y límites
+
+- Cada tool carga `DocumentService.LoadAsync()` y usa `Permissions.CanRead`.
+- Un documento no autorizado devuelve `not_authorized` genérico.
+- La auditoría registra `MCP_TOOL` con tool, usuario, estado
+  (`EXITOSO`/`DENEGADO`/`ERROR`) y duración. No guarda texto documental.
+- No hay tools de escritura, borrado, aprobación, administración, SQL libre ni shell.
+- Límites actuales: query/pregunta 2000 caracteres; list/search 20 resultados;
+  snippet 500; página 20 000 caracteres.
+
+## 7. Registro en OpenCode
+
+### stdio
 
 ```json
 {
   "mcp": {
     "docusearch": {
       "type": "local",
-      "command": [
-        "C:/Programación/DocuSearch-AI/DocuSearch.Mcp/bin/Release/net10.0/DocuSearch.Mcp.exe"
-      ],
+      "command": ["<RUTA_REPO>/DocuSearch.Mcp/bin/Debug/net10.0/DocuSearch.Mcp.exe"],
       "environment": {
-        "DOCUSEARCH_MCP_USER": "usuario@example.test"
+        "DOCUSEARCH_MCP_USER": "<usuario-activo@ejemplo>",
+        "DOCUSEARCH_MCP_CONNECTION": "<cadena-sql>"
       },
       "enabled": true
     }
@@ -155,123 +206,61 @@ En `~/.config/opencode/opencode.json`:
 }
 ```
 
-En desarrollo puede usarse:
+No guardar contraseñas, tokens ni secretos TOTP en la configuración MCP.
 
-```json
-"command": ["dotnet", "run", "--project", "DocuSearch.Mcp/DocuSearch.Mcp.csproj", "--no-build"]
+### HTTP
+
+Ver `DocuSearch.Mcp/opencode.remote.sample.json`. La URL local es
+`http://127.0.0.1:5068/mcp` y requiere `Mcp:Http:Enabled=true` y un Bearer válido.
+
+## 8. Pruebas: estado real
+
+Pruebas stdio verificadas el 28/11/2026:
+
+```text
+python tests/mcp/smoke.py
+OK tools: ['get_document_page', 'list_documents', 'rag_query', 'search_documents']
+OK search_documents: 3 resultado(s)
+OK get_document_page: MAN-2026-79618166FCB9
+OK rag_query: 13 expediente(s) accesible(s).
 ```
 
-No guardar contraseñas ni secretos TOTP en la configuración MCP.
+Con el usuario de bajo privilegio (`consultor`), el listado excluye
+Confidencial/Secreto y la página restringida devuelve `not_authorized`.
 
----
+Suite pytest stdio (sin HTTP/auditoría/token):
 
-# PROMPT PARA IMPLEMENTAR
+```text
+14 passed
+```
 
-Copia este bloque completo en el agente de implementación.
+La suite HTTP completa requiere:
 
----
+1. `Mcp__Http__Enabled=true`.
+2. `MCP_HTTP_TOKEN` para las pruebas de token válido.
+3. `MCP_ADMIN_EMAIL` y `MCP_ADMIN_TOTP_SECRET` para el ciclo de tokens y auditoría.
 
-Actúa como ingeniero senior .NET en **DocuSearch AI** (Blazor Server, .NET 10, EF Core, SQL Server, RAG con Pinecone y OpenCode/DeepSeek).
+Sin el endpoint activo, las pruebas que esperan HTTP fallan con 401; no deben
+interpretarse como un fallo del servidor MCP. Ver `MCP-PRUEBAS.md`.
 
-## Tarea
+## 9. Limitaciones y pendientes
 
-Implementa la **Fase 1 de MCP**: un servidor MCP local por stdio, de solo lectura, que exponga capacidades documentales respetando el mismo RBAC de la aplicación. No implementes escritura ni administración.
+- HTTP desactivado por defecto y sin UI de administración de tokens.
+- `search_documents` es léxico: no usa el retrieval híbrido del RAG.
+- `rag_query` es extractivo: no genera con OpenCode/DeepSeek ni LangGraph.
+- No hay resources/prompts MCP ni tools de auditoría/métricas.
+- Los scopes del token se guardan, pero todavía no se aplican por tool.
+- El rate limit es global para `/mcp`, no por herramienta.
+- El transporte stdio no abre puertos y usa la identidad del proceso.
 
-## Contexto obligatorio
+## 10. Historial
 
-Lee antes de tocar código:
+La propuesta original de implementación (Fase 1 stdio + Fase 2 HTTP) quedó
+materializada en el código actual. Las diferencias principales respecto a aquella
+propuesta son:
 
-- `Services/Permissions.cs`, `Services/DocumentService.cs`.
-- `Services/Rag/RagQueryService.cs`, `Services/Rag/HybridRagRetriever.cs`.
-- `Services/AgentVerifier.cs`.
-- `Program.cs`, `Data/AppDbContext.cs`, `Models/Domain.cs`.
-- `RBAC-ACCESO.md`, `MCP-IMPLEMENTACION.md`.
-- `~/.config/opencode/opencode.json` solo para el ejemplo de registro; no lo modifiques sin pedir permiso.
-- Paquete NuGet cacheado: `ModelContextProtocol` 2.2.0.
-
-## Objetivo funcional
-
-Crear `DocuSearch.Mcp` con transporte stdio y estas tools:
-
-1. `list_documents(limit)`.
-2. `search_documents(query, limit)`.
-3. `get_document_page(documentCode, page)`.
-4. `rag_query(question, generate=false)`.
-
-Reglas:
-
-- La identidad se resuelve **solo** desde `Mcp:UserEmail` o `DOCUSEARCH_MCP_USER`. No aceptes `userId`, `role` ni `email` como parámetros de tool.
-- Carga el usuario desde SQL; exige `Status="Activo"`; crea `LocalSession`/claims con su rol y departamento.
-- Cada tool debe llamar a `DocumentService.LoadAsync()` y comprobar `Permissions.CanRead` antes de devolver datos.
-- Si el documento no es legible, responde con un error genérico `not_authorized` sin revelar si existe.
-- `get_document_page` valida página existente y limita el texto a 20 000 caracteres.
-- `search_documents` devuelve como máximo 20 resultados y fragmentos truncados a 500 caracteres.
-- `rag_query` con `generate=true` debe reutilizar `RagQueryService` y devolver sus citas; aplica AG-02.
-- No implementes tools de escritura, aprobación, borrado, SQL, shell ni administración.
-- Audita cada llamada como `MCP_TOOL`, sin texto de documentos en claro.
-
-## Requisitos técnicos
-
-- Crear `DocuSearch.Mcp/DocuSearch.Mcp.csproj` (`net10.0`, `ModelContextProtocol` 2.2.0) con `ProjectReference` a `DocuSearch.csproj`.
-- `Program.cs` configura DI, logging, `AppDbContext`, servicios existentes y `AddMcpServer().WithStdioServerTransport().WithToolsFromAssembly()`.
-- No arrancar Blazor ni abrir puertos.
-- No duplicar lógica de permisos; reutilizar `Permissions` y `DocumentService`.
-- No usar `MarkupString` ni HTML.
-- Validar todas las entradas con DataAnnotations o validación explícita.
-- Manejar cancelación y timeouts.
-- No registrar secretos, tokens ni contenido clasificado.
-
-## Pruebas obligatorias
-
-Añadir un bloque `--mcp` a `tests/Program.cs` o un proyecto de pruebas específico:
-
-- [ ] El usuario `consultor` no puede listar ni leer documentos Confidencial/Secreto.
-- [ ] `get_document_page` de un documento no autorizado devuelve error genérico.
-- [ ] `search_documents` no devuelve códigos no autorizados.
-- [ ] `rag_query` no recibe fuentes no autorizadas.
-- [ ] Parámetros inválidos (`limit=0`, `page=0`, query vacía) devuelven error de validación.
-- [ ] La tool de lectura no escribe en la base.
-- [ ] El servidor inicializa MCP y enumera las tools.
-- [ ] No se abre red ni se arranca Blazor.
-- [ ] Las suites actuales siguen pasando.
-
-## Criterios de aceptación
-
-1. `dotnet build DocuSearch.sln` compila.
-2. Un cliente MCP local enumera las tools.
-3. Todas las tools respetan el rol del usuario configurado.
-4. No existe ninguna tool de escritura.
-5. No hay fugas de documentos no autorizados en texto, metadatos ni errores.
-6. Cada llamada queda auditada.
-7. `--mcp` pasa con 0 fallos y las suites existentes siguen pasando.
-8. Documentar en `DocuSearch.Mcp/README.md` cómo registrar el servidor en OpenCode y cómo cambiar de usuario de forma segura.
-
-## Entrega
-
-- Archivos creados/modificados.
-- Comandos de build/tests y resultados.
-- Ejemplo de configuración de OpenCode.
-- Limitaciones y siguientes pasos (HTTP + bearer en Fase 2).
-- Commit con mensaje `feat(mcp): servidor MCP read-only con RBAC`.
-
-No implementes la Fase 2 ni cambios de escritura sin autorización expresa.
-
----
-
-## 8. Plan de pruebas resumido
-
-| Nivel | Caso |
-|---|---|
-| Protocolo | initialize, list_tools, call_tool con JSON válido |
-| RBAC | consultor vs admin vs auditor vs admin_depto |
-| Datos | listar, buscar, leer página, página inexistente |
-| RAG | `rag_query` sin generación y con generación |
-| Seguridad | identidad no parametrizable, error genérico, sin escritura |
-| Auditoría | evento `MCP_TOOL` por llamada |
-| Integración | OpenCode descubre y ejecuta `docusearch` |
-
-## 9. Fases
-
-- **Fase 1 (recomendada):** stdio local, read-only, un usuario configurado.
-- **Fase 2:** HTTP + bearer tokens por usuario, scopes, rate limit, Claude Desktop/Cursor.
-- **Fase 3:** recursos/prompts MCP y métricas/auditoría read-only.- **Nunca:** escritura, aprobaciones, administración o SQL libre por MCP.
+- `search_documents` usa búsqueda léxica, no híbrida.
+- `rag_query` es extractivo y no acepta `generate`.
+- `get_audit_summary`, `get_rag_metrics` y resources/prompts no están implementados.
+- La identidad stdio es `DOCUSEARCH_MCP_USER`, no `Mcp:UserEmail`.
+- La autenticación HTTP usa tokens SQL; la configuración `User/Token` es solo legacy.

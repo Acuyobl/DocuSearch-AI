@@ -36,21 +36,25 @@ public sealed class OpenCodeOptions
 /// </summary>
 public sealed class OpenCodeClient
 {
-    private static readonly string[] LocalProviders = ["lmstudio", "llamacpp"];
+    private static readonly string[] LocalProviders = ["lmstudio", "llamacpp", "ollama"];
     private readonly HttpClient http;
     private readonly OpenCodeOptions settings;
     private readonly AgentResilience resilience;
+    private readonly EngineSwitches? switches;
 
-    public bool Enabled => settings.Enabled;
+    /// <summary>Configurado en appsettings y activado por la administración en Motores IA.</summary>
+    public bool Enabled => settings.Enabled && (switches is null || switches.OpenCodeEnabled);
     public string Agent => settings.Agent;
     public string Model => $"{settings.ProviderId}/{settings.ModelId}";
     public string Engine => UseLangChain ? $"LangChain · OpenCode · {Model}" : $"OpenCode · {Model}";
     public bool IsRemote => !LocalProviders.Contains(settings.ProviderId, StringComparer.OrdinalIgnoreCase);
     public bool UseLangChain => settings.UseLangChain;
 
-    public OpenCodeClient(HttpClient http, IOptions<OpenCodeOptions> options, AgentResilience? resilience = null)
+    public OpenCodeClient(HttpClient http, IOptions<OpenCodeOptions> options, AgentResilience? resilience = null,
+        EngineSwitches? switches = null)
     {
         settings = options.Value;
+        this.switches = switches;
         this.resilience = resilience ?? new AgentResilience(Options.Create(new ResilienceOptions()),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentResilience>.Instance);
         if (!Uri.TryCreate(settings.BaseUrl, UriKind.Absolute, out var endpoint) ||

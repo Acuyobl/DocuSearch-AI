@@ -100,6 +100,15 @@ public sealed class DocumentFile
     public byte[] Bytes { get; set; } = [];
 }
 
+/// <summary>Preferencias de sistema administradas en caliente (p. ej. OpenCode).</summary>
+public sealed class AppSetting
+{
+    [Key, MaxLength(200)] public string Key { get; set; } = "";
+    public string Value { get; set; } = "";
+    public DateTimeOffset UpdatedUtc { get; set; } = DateTimeOffset.UtcNow;
+    [MaxLength(254)] public string UpdatedBy { get; set; } = "";
+}
+
 public sealed class AppUser
 {
     [Required, Key, MaxLength(100)] public string Id { get; set; } = Catalog.NewId();

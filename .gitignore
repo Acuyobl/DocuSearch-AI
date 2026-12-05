@@ -25,3 +25,4 @@ tests/e2e/playwright-report/
 # Paquetes comprimidos.
 *.zip
 graphify-out/
+_docusearch-backups/

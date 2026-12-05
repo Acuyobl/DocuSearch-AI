@@ -20,6 +20,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<PageEmbedding> PageEmbeddings => Set<PageEmbedding>();
     public DbSet<RagChunkRecord> RagChunks => Set<RagChunkRecord>();
     public DbSet<McpApiToken> McpApiTokens => Set<McpApiToken>();
+    public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -82,6 +83,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         model.Entity<AiBudgetPolicy>().ToTable("AiBudgetPolicies");
         model.Entity<AiBudgetIncident>().ToTable("AiBudgetIncidents");
         model.Entity<AiBudgetIncident>().HasIndex(item => new { item.Period, item.Kind }).IsUnique();
+        model.Entity<AppSetting>().ToTable("AppSettings");
+        model.Entity<AppSetting>().HasKey(setting => setting.Key);
         model.Entity<McpApiToken>().ToTable("McpApiTokens");
         model.Entity<McpApiToken>().HasIndex(token => token.TokenHash).IsUnique();
         model.Entity<McpApiToken>().HasIndex(token => new { token.UserId, token.RevokedUtc });

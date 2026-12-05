@@ -63,6 +63,21 @@ public static class AgentVerifier
     }
 
     /// <summary>
+    /// Citas del campo «citations» o, si el modelo lo dejó vacío, las marcas [n] / [n, m] del propio texto.
+    /// Solo recupera números; la validación de rango y de contenido sigue siendo la misma.
+    /// </summary>
+    public static IReadOnlyList<int>? CitationsOrInline(IReadOnlyList<int>? citations, string? answer)
+    {
+        if (citations is { Count: > 0 } || string.IsNullOrWhiteSpace(answer)) return citations;
+        var inline = System.Text.RegularExpressions.Regex.Matches(answer, @"\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\]")
+            .SelectMany(match => match.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries))
+            .Select(int.Parse)
+            .Distinct()
+            .ToArray();
+        return inline.Length > 0 ? inline : citations;
+    }
+
+    /// <summary>
     /// Revisa la respuesta de un motor generativo contra las fuentes y el actor reales.
     /// Comprueba longitud, citas, documento autorizado, página existente, par duplicado
     /// y que el texto citado conste en la página (o en su resumen extractivo).

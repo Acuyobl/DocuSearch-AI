@@ -228,12 +228,14 @@ public sealed class AiGovernanceService(
 
     public AiPricing ResolvePricing(string engine, string provider, string model, AssistantProfile? profile)
     {
-        if (!string.Equals(engine, "opencode", StringComparison.OrdinalIgnoreCase) || profile?.Group == "Locales")
-            return AiPricing.Free;
+        // Un perfil local es gratuito, pero un motor directo (deepseek, api, etc.)
+        // no debe caer automáticamente en $0: puede ser una llamada de pago.
+        if (profile?.Group == "Locales") return AiPricing.Free;
         if (options.Value.Pricing.TryGetValue($"{provider}/{model}", out var configured)) return configured;
         if (profile is { InputCostPerMillion: > 0 } or { OutputCostPerMillion: > 0 })
             return new AiPricing(profile.InputCostPerMillion / 1000m, profile.OutputCostPerMillion / 1000m);
-        return profile?.Group == "Gratis" ? AiPricing.Free : new AiPricing(options.Value.UsdPer1kInput, options.Value.UsdPer1kOutput);
+        if (profile?.Group == "Gratis") return AiPricing.Free;
+        return new AiPricing(options.Value.UsdPer1kInput, options.Value.UsdPer1kOutput);
     }
 
     public async Task AssertCanSpendAsync(string feature, long estimateMicroUsd, CancellationToken cancellationToken = default)

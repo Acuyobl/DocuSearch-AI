@@ -42,7 +42,8 @@ public sealed class RagQueryService(
     AgentObservability? observability = null,
     IOptions<RagOptions>? options = null,
     IAiGovernance? aiGovernance = null,
-    LangGraphRagService? langGraph = null)
+    LangGraphRagService? langGraph = null,
+    DeepSeekClient? deepSeek = null)
 {
     /// <summary>
     /// Motor informado cuando el índice por fragmentos no aporta ninguna fuente
@@ -99,7 +100,17 @@ public sealed class RagQueryService(
         var snapshot = await documents.LoadAsync();
         var retrievalQuery = hint?.RetrievalQuery ?? question;
         retrievalQuery = QueryCorrector.Correct(retrievalQuery, snapshot.Documents);
-        var queryVector = await embedder.EmbedQueryAsync(retrievalQuery, cancellationToken);
+        float[]? queryVector = null;
+        if (embedder.Enabled)
+        {
+            try { queryVector = await embedder.EmbedQueryAsync(retrievalQuery, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // El proveedor de embeddings puede estar caído o sin clave. La consulta
+                // sigue siendo útil con recuperación léxica; no se tumba el asistente.
+                logger.LogWarning("RAG: embeddings no disponibles ({Error}); se usa búsqueda léxica.", ex.GetType().Name);
+            }
+        }
         var generationQuestion = hint?.GenerationQuestion ?? retrievalQuery;
 
         // «Resumen», «análisis», «compara…»: síntesis en lenguaje natural de uno o varios documentos.
@@ -113,10 +124,10 @@ public sealed class RagQueryService(
         // Pregunta de seguimiento: primero se busca en el expediente del que se venía hablando.
         if (hint?.FocusDocumentCode is { } focusCode &&
             snapshot.Documents.FirstOrDefault(document => document.InternalCode.Equals(focusCode, StringComparison.OrdinalIgnoreCase)) is { } focus)
-            hits = await retriever.RetrieveAsync(retrievalQuery, queryVector, [focus.Id], cancellationToken);
+            hits = await RetrieveAsync(retrievalQuery, queryVector, [focus.Id], snapshot, cancellationToken);
         if (hits.Count == 0)
-            hits = await retriever.RetrieveAsync(retrievalQuery, queryVector,
-                snapshot.Documents.Select(document => document.Id).ToArray(), cancellationToken);
+            hits = await RetrieveAsync(retrievalQuery, queryVector,
+                snapshot.Documents.Select(document => document.Id).ToArray(), snapshot, cancellationToken);
         if (hits.Count == 0)
             return new RagQueryResponse(
                 "No hay fuentes suficientes para responder. No se ha consultado ningún servicio externo.",
@@ -172,8 +183,34 @@ public sealed class RagQueryService(
     /// o si la verificación falla, redacta un resumen extractivo legible. Devuelve null si no
     /// encuentra documentos con texto, para seguir por la vía normal.
     /// </summary>
+    /// <summary>
+    /// Retrieval normal o respaldo léxico. Sin embeddings válidos la app sigue
+    /// respondiendo con LocalSearch; así no se cae al agente local por una credencial.
+    /// </summary>
+    private async Task<IReadOnlyList<RagHit>> RetrieveAsync(string query, float[]? queryVector,
+        IReadOnlyCollection<string> documentIds, AppSnapshot snapshot, CancellationToken cancellationToken)
+    {
+        if (queryVector is not null)
+            return await retriever.RetrieveAsync(query, queryVector, documentIds, cancellationToken);
+        var allowed = documentIds.ToHashSet(StringComparer.Ordinal);
+        var topK = Math.Clamp(options?.Value.TopK ?? 8, 1, 50);
+        return LocalSearch.Search(snapshot.Documents, query, exact: false, minimum: 1)
+            .Where(hit => allowed.Contains(hit.Document.Id))
+            .Take(topK)
+            .Select(hit =>
+            {
+                var page = hit.Document.Pages.FirstOrDefault(item => item.PageNumber == hit.PageNumber);
+                var text = page?.ExtractedText ?? hit.Snippet;
+                var chunk = new RagChunk($"{hit.Document.Id}:{hit.PageNumber}:lexical", hit.Document.Id,
+                    hit.Document.InternalCode, "documents", hit.PageNumber, hit.PageNumber, 0, text.Length, text,
+                    Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))));
+                return new RagHit(chunk, hit.Score / 100d);
+            })
+            .ToList();
+    }
+
     private async Task<RagQueryResponse?> SynthesizeAsync(AnswerIntent intent, AppSnapshot snapshot, string retrievalQuery,
-        float[] queryVector, string generationQuestion, bool generate, AgentTrace trace, Stopwatch timer,
+        float[]? queryVector, string generationQuestion, bool generate, AgentTrace trace, Stopwatch timer,
         ConversationHint? hint, CancellationToken cancellationToken)
     {
         var readable = snapshot.Documents;
@@ -181,9 +218,16 @@ public sealed class RagQueryService(
         // Mesopotamia» debe buscar «Mesopotamia», no fragmentos que contengan «resumen».
         var topicQuery = DocumentSynthesis.Subject(retrievalQuery);
         var searchQuery = string.IsNullOrWhiteSpace(topicQuery) ? retrievalQuery : topicQuery;
-        var searchVector = string.Equals(searchQuery, retrievalQuery, StringComparison.Ordinal)
-            ? queryVector
-            : await embedder.EmbedQueryAsync(searchQuery, cancellationToken);
+        float[]? searchVector = queryVector;
+        if (!string.Equals(searchQuery, retrievalQuery, StringComparison.Ordinal) && embedder.Enabled)
+        {
+            try { searchVector = await embedder.EmbedQueryAsync(searchQuery, cancellationToken); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning("RAG: embeddings no disponibles para la síntesis ({Error}); búsqueda léxica.", ex.GetType().Name);
+                searchVector = null;
+            }
+        }
         DocumentItem? Find(string code) => readable.FirstOrDefault(document => document.InternalCode.Equals(code, StringComparison.OrdinalIgnoreCase));
         var targets = new List<DocumentItem>();
         var hitsByDocument = new Dictionary<string, IReadOnlyList<RagHit>>(StringComparer.Ordinal);
@@ -199,15 +243,27 @@ public sealed class RagQueryService(
             targets.Add(focus);
 
         if (targets.Count > 0 && !intent.Bare)
-            Remember(await retriever.RetrieveAsync(searchQuery, searchVector, targets.Select(document => document.Id).ToArray(), cancellationToken));
+            Remember(await RetrieveAsync(searchQuery, searchVector, targets.Select(document => document.Id).ToArray(), snapshot, cancellationToken));
         else if (targets.Count == 0 && !intent.Bare)
         {
-            var hits = await retriever.RetrieveAsync(searchQuery, searchVector, readable.Select(document => document.Id).ToArray(), cancellationToken);
+            var hits = await RetrieveAsync(searchQuery, searchVector, readable.Select(document => document.Id).ToArray(), snapshot, cancellationToken);
             Remember(hits);
             var ranked = DocumentSynthesis.RankDocuments(hits,
                 intent.MultiDocument ? DocumentSynthesis.MaxDocuments : 3,
                 intent.MultiDocument ? DocumentSynthesis.RelatedThreshold : 0.8);
             targets.AddRange(ranked.Select(id => readable.First(document => document.Id == id)));
+            // Si el umbral relativo es demasiado exigente pero el retrieval sí encontró
+            // páginas relevantes, no perdemos la síntesis: usamos los documentos de los
+            // mejores hits como respaldo.
+            if (targets.Count == 0 && hits.Count > 0)
+            {
+                targets.AddRange(hits
+                    .Select(hit => readable.FirstOrDefault(document => document.Id == hit.Chunk.DocumentId))
+                    .Where(document => document is not null)
+                    .Select(document => document!)
+                    .DistinctBy(document => document.Id)
+                    .Take(intent.MultiDocument ? DocumentSynthesis.MaxDocuments : 3));
+            }
         }
         if (targets.Count == 0 && intent.Bare)
         {
@@ -225,7 +281,17 @@ public sealed class RagQueryService(
             var others = readable.Where(document => targets.All(target => target.Id != document.Id)).Select(document => document.Id).ToArray();
             if (others.Length > 0)
             {
-                var related = await retriever.RetrieveAsync(seedText, await embedder.EmbedQueryAsync(seedText, cancellationToken), others, cancellationToken);
+                float[]? seedVector = null;
+                if (embedder.Enabled)
+                {
+                    try { seedVector = await embedder.EmbedQueryAsync(seedText, cancellationToken); }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        logger.LogWarning("RAG: embeddings no disponibles para relacionados ({Error}); búsqueda léxica.",
+                            ex.GetType().Name);
+                    }
+                }
+                var related = await RetrieveAsync(seedText, seedVector, others, snapshot, cancellationToken);
                 Remember(related);
                 targets.AddRange(DocumentSynthesis.RankDocuments(related, DocumentSynthesis.MaxDocuments - targets.Count, 0.75)
                     .Select(id => readable.First(document => document.Id == id)));
@@ -296,6 +362,15 @@ public sealed class RagQueryService(
                         () => opencode.GenerateAsync(question, sources, profile.ProviderId, profile.ModelId, profile.Agent, style));
                     outcome = RagOutcome.Generated;
                 }
+                else if (engine == "deepseek" && deepSeek is { Enabled: true })
+                {
+                    trace.Engine = "rag-deepseek";
+                    trace.Model = TextAnalysis.Truncate($"deepseek/{profile.ModelId} (API directa)", 200);
+                    answer = await AiCallGuard.RunAsync(aiGovernance,
+                        CallContext("deepseek", "deepseek", profile.ModelId, profile, style, question, sources, trace.Id),
+                        () => deepSeek.GenerateAsync(question, sources, style));
+                    outcome = RagOutcome.Generated;
+                }
             }
             catch (AiQuotaExceededException quota)
             {
@@ -311,10 +386,30 @@ public sealed class RagQueryService(
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not UnauthorizedAccessException)
             {
-                logger.LogWarning("RAG: el motor falló ({Error}); se devuelve extractivo.", ex.GetType().Name);
+                logger.LogWarning("RAG: el motor falló ({Error}: {Message}); se devuelve extractivo.", ex.GetType().Name, ex.Message);
                 trace.ErrorCode = AgentObservability.ErrorCode(ex);
                 outcome = RagOutcome.EngineFallback;
                 answer = extractive;
+            }
+
+            if (outcome == RagOutcome.EngineFallback && engine == "opencode" && deepSeek is { Enabled: true })
+            {
+                try
+                {
+                    var fallback = assistant.Profiles.FirstOrDefault(candidate => candidate.Engine == "deepseek");
+                    answer = await AiCallGuard.RunAsync(aiGovernance,
+                        CallContext("deepseek", "deepseek", deepSeek.Model, fallback, style, question, sources, trace.Id),
+                        () => deepSeek.GenerateAsync(question, sources, style));
+                    outcome = RagOutcome.Generated;
+                    trace.Engine = "rag-deepseek";
+                    trace.Model = TextAnalysis.Truncate($"deepseek/{deepSeek.Model} (respaldo de OpenCode)", 200);
+                    logger.LogInformation("RAG: OpenCode falló; respondió DeepSeek directo como respaldo.");
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException and not UnauthorizedAccessException)
+                {
+                    logger.LogWarning("RAG: el respaldo DeepSeek también falló ({Error}: {Message}).", ex.GetType().Name, ex.Message);
+                    answer = extractive;
+                }
             }
         }
 
@@ -342,7 +437,7 @@ public sealed class RagQueryService(
             engine, provider, model, $"assistant.rag.{style.ToString().ToLowerInvariant()}", AssistantPrompt.For(style),
             question + "\n" + string.Join("\n", sources.Take(DocumentSynthesis.MaxSources).Select(source => source.Snippet)),
             aiGovernance?.ResolvePricing(engine, provider, model, profile) ?? AiPricing.Free,
-            style == AnswerStyle.Default ? 600 : 1000, nameof(AgentTrace), traceId);
+            style == AnswerStyle.Default ? 1000 : 1200, nameof(AgentTrace), traceId);
 
     /// <summary>
     /// Detalle JSON del evento RAG_QUERY. Con <paramref name="auditContent"/> desactivado no guarda

@@ -16,9 +16,24 @@ public static class DatabaseSetup
             ?? throw new InvalidDataException("Datos de ejemplo inválidos.");
     }
 
+    private static Task EnsureAppSettingsAsync(AppDbContext db) =>
+        db.Database.ExecuteSqlRawAsync("""
+            IF OBJECT_ID(N'dbo.AppSettings', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.AppSettings
+                (
+                    [Key] nvarchar(200) NOT NULL CONSTRAINT PK_AppSettings PRIMARY KEY,
+                    [Value] nvarchar(max) NOT NULL,
+                    [UpdatedUtc] datetimeoffset NOT NULL,
+                    [UpdatedBy] nvarchar(254) NOT NULL
+                );
+            END;
+            """);
+
     public static async Task InitializeAsync(AppDbContext db)
     {
         await MigrateWithRetryAsync(db);
+        await EnsureAppSettingsAsync(db);
         await using var transaction = await db.Database.BeginTransactionAsync();
         await LockAsync(db);
         if (DemoPolicy.SeedOnInitialize && !await db.Users.AnyAsync())

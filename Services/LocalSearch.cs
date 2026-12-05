@@ -100,7 +100,7 @@ public static class LocalSearch
 public sealed class LocalAgent(DocumentService documents, LocalSession session,
     AgentObservability observability, OpenCodeClient? opencode = null, AssistantRuntime? assistant = null,
     ILogger<LocalAgent>? logger = null, EmbeddingClient? embeddings = null, PineconeRetriever? pinecone = null,
-    IAiGovernance? aiGovernance = null)
+    IAiGovernance? aiGovernance = null, DeepSeekClient? deepSeek = null)
 {
     private bool UseOpenCode => opencode is { Enabled: true };
 
@@ -143,19 +143,32 @@ public sealed class LocalAgent(DocumentService documents, LocalSession session,
         if (assistant is not null) await assistant.EnsureLoadedAsync();
         var profile = assistant?.Active;
         var engine = profile?.Engine?.ToLowerInvariant() ?? (UseOpenCode ? "opencode" : "extractive");
-        if (engine != "opencode" || extracted.Sources.Count == 0 || IsExactRequest(query)) return extracted;
+        if (engine is not ("opencode" or "deepseek") || extracted.Sources.Count == 0 || IsExactRequest(query)) return extracted;
         AgentAnswer answer;
         var generated = false;
-        var engineLabel = "OpenCode";
+        var engineLabel = engine == "deepseek" ? "DeepSeek" : "OpenCode";
         try
         {
-            if (!UseOpenCode)
-                throw new InvalidOperationException("El motor OpenCode está seleccionado en la interfaz, pero OpenCode:Enabled está desactivado en la configuración.");
-            trace.Engine = "opencode";
-            trace.Model = $"{profile?.ProviderId}/{profile?.ModelId} ({profile?.Agent})";
-            answer = await AiCallGuard.RunAsync(aiGovernance,
-                LegacyContext("opencode", profile?.ProviderId ?? "", profile?.ModelId ?? "", profile, query, extracted.Sources, trace.Id),
-                () => opencode!.GenerateAsync(query, extracted.Sources, profile?.ProviderId, profile?.ModelId, profile?.Agent));
+            if (engine == "deepseek")
+            {
+                if (deepSeek is not { Enabled: true })
+                    throw new InvalidOperationException("DeepSeek está seleccionado, pero no está configurado (DeepSeek__ApiKey).");
+                trace.Engine = "deepseek";
+                trace.Model = $"deepseek/{profile?.ModelId} (API directa)";
+                answer = await AiCallGuard.RunAsync(aiGovernance,
+                    LegacyContext("deepseek", "deepseek", profile?.ModelId ?? "", profile, query, extracted.Sources, trace.Id),
+                    () => deepSeek.GenerateAsync(query, extracted.Sources));
+            }
+            else
+            {
+                if (!UseOpenCode)
+                    throw new InvalidOperationException("El motor OpenCode está seleccionado, pero está desactivado (configuración o Administración · Motores IA).");
+                trace.Engine = "opencode";
+                trace.Model = $"{profile?.ProviderId}/{profile?.ModelId} ({profile?.Agent})";
+                answer = await AiCallGuard.RunAsync(aiGovernance,
+                    LegacyContext("opencode", profile?.ProviderId ?? "", profile?.ModelId ?? "", profile, query, extracted.Sources, trace.Id),
+                    () => opencode!.GenerateAsync(query, extracted.Sources, profile?.ProviderId, profile?.ModelId, profile?.Agent));
+            }
             generated = true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not UnauthorizedAccessException)

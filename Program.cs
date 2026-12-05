@@ -103,7 +103,9 @@ builder.Services.AddDbContextFactory<AppDbContext>((provider, options) =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Documents")
         ?? throw new InvalidOperationException("Falta ConnectionStrings:Documents."),
         sql => sql.UseCompatibilityLevel(150))
-        .AddInterceptors(provider.GetRequiredService<GovernanceAuditInterceptor>()), ServiceLifetime.Scoped);
+        .AddInterceptors(provider.GetRequiredService<GovernanceAuditInterceptor>())
+        .ConfigureWarnings(warnings => warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)),
+        ServiceLifetime.Scoped);
 builder.Services.AddScoped<LocalSession>();
 builder.Services.Configure<GovernanceOptions>(builder.Configuration.GetSection("Governance"));
 builder.Services.AddScoped<ApprovalService>();
@@ -168,9 +170,16 @@ builder.Services.AddSingleton<ILangGraphRunner, ProcessLangGraphRunner>();
 builder.Services.AddScoped<RagEvaluationService>();
 builder.Services.AddScoped<RagObservabilityService>();
 builder.Services.Configure<OpenCodeOptions>(builder.Configuration.GetSection("OpenCode"));
+builder.Services.Configure<DeepSeekOptions>(builder.Configuration.GetSection("DeepSeek"));
+builder.Services.AddHttpClient<DeepSeekClient>().ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    AllowAutoRedirect = false,
+    ConnectTimeout = TimeSpan.FromSeconds(15)
+});
 builder.Services.Configure<ResilienceOptions>(builder.Configuration.GetSection("Resilience"));
 builder.Services.Configure<AssistantOptions>(builder.Configuration.GetSection("Assistant"));
 builder.Services.AddSingleton<AgentResilience>();
+builder.Services.AddSingleton<EngineSwitches>();
 builder.Services.AddSingleton<AssistantRuntime>();
 builder.Services.AddHttpClient<OpenCodeClient>().ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
 {

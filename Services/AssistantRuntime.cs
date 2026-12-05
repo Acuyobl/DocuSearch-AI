@@ -48,9 +48,9 @@ public sealed class AssistantOptions
 /// queda en modo extractivo. No hay modelos hardcodeados.
 /// </summary>
 public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCodeClient openCode,
-    ILogger<AssistantRuntime> logger)
+    ILogger<AssistantRuntime> logger, EngineSwitches? switches = null, DeepSeekClient? deepSeek = null)
 {
-    private static readonly string[] LocalProviders = ["lmstudio", "llamacpp"];
+    private static readonly string[] LocalProviders = ["lmstudio", "llamacpp", "ollama"];
     private static readonly string[] PreferredFreeModels = ["deepseek-v4.1-flash-free", "nemotron-3.5-lightning-free"];
     private static readonly string[] PreferredPaidModels = ["deepseek-flash", "deepseek-v4-pro"];
 
@@ -96,8 +96,9 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
     public static bool IsRemote(AssistantProfile profile) => IsRemoteProvider(profile);
 
     private static bool IsRemoteProvider(AssistantProfile profile) =>
-        string.Equals(profile.Engine, "opencode", StringComparison.OrdinalIgnoreCase) &&
-        !LocalProviders.Contains(profile.ProviderId, StringComparer.OrdinalIgnoreCase);
+        string.Equals(profile.Engine, "deepseek", StringComparison.OrdinalIgnoreCase) ||
+        (string.Equals(profile.Engine, "opencode", StringComparison.OrdinalIgnoreCase) &&
+         !LocalProviders.Contains(profile.ProviderId, StringComparer.OrdinalIgnoreCase));
 
     public async Task EnsureLoadedAsync()
     {
@@ -111,8 +112,10 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
         try
         {
             if (!force && !NeedsRefresh()) return;
+            if (switches is not null) await switches.EnsureLoadedAsync();
             var built = new List<AssistantProfile>();
             string? error = null;
+            if (deepSeek is { Enabled: true }) built.Add(DeepSeekProfile(deepSeek));
             if (openCode.Enabled)
             {
                 try
@@ -135,9 +138,9 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
                     }
                 }
             }
-            else
+            else if (built.Count == 0)
             {
-                error = "OpenCode está desactivado; solo está disponible el modo extractivo.";
+                error = "No hay motor generativo: configura DeepSeek__ApiKey o activa OpenCode en Administración · Motores IA. Solo está disponible el modo extractivo.";
             }
 
             built.Add(ExtractiveProfile());
@@ -171,6 +174,7 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
     public string Describe(AssistantProfile profile) => profile.Engine.ToLowerInvariant() switch
     {
         "opencode" => (openCode.UseLangChain ? "LangChain · " : "") + $"OpenCode · {profile.ProviderId}/{profile.ModelId}" + (IsRemote(profile) ? " · remoto" : " · local"),
+        "deepseek" => $"DeepSeek API directa · {profile.ModelId} · pago · remoto",
         _ => "Sin LLM · extractivo"
     };
 
@@ -187,7 +191,8 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
             var isConnected = connected.Contains(provider.Id);
             if (!isLocal && !isConnected) continue;
             var active = provider.Models
-                .Where(model => !string.Equals(model.Status, "disabled", StringComparison.OrdinalIgnoreCase));
+                .Where(model => !string.Equals(model.Status, "disabled", StringComparison.OrdinalIgnoreCase) &&
+                                !string.Equals(model.Status, "deprecated", StringComparison.OrdinalIgnoreCase));
             var models = isLocal
                 ? active.Take(settings.MaxLocalModels)
                 : (settings.IncludeFreeModels
@@ -241,6 +246,9 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
 
     private AssistantProfile? ChooseDefault(List<AssistantProfile> candidates)
     {
+        // DeepSeek de pago por API directa tiene prioridad cuando está configurado.
+        var directFirst = candidates.FirstOrDefault(profile => profile.Engine == "deepseek");
+        if (directFirst is not null) return directFirst;
         if (!string.IsNullOrWhiteSpace(settings.DefaultProfile))
         {
             var preferred = candidates.FirstOrDefault(profile => string.Equals(profile.Id, settings.DefaultProfile, StringComparison.OrdinalIgnoreCase));
@@ -270,6 +278,19 @@ public sealed class AssistantRuntime(IOptions<AssistantOptions> options, OpenCod
         return uri.IsLoopback || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
             uri.Host.Equals("host.docker.internal", StringComparison.OrdinalIgnoreCase);
     }
+
+    private static AssistantProfile DeepSeekProfile(DeepSeekClient client) => new()
+    {
+        Id = $"paid:deepseek-api/{client.Model}",
+        Label = $"Pago · DeepSeek (API directa) · {client.Model}",
+        Engine = "deepseek",
+        ProviderId = "deepseek",
+        ModelId = client.Model,
+        Group = "Pago",
+        Available = true,
+        InputCostPerMillion = client.InputCostPerMillion,
+        OutputCostPerMillion = client.OutputCostPerMillion
+    };
 
     private static AssistantProfile ExtractiveProfile() => new()
     {

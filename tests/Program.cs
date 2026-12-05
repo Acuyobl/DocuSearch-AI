@@ -1789,9 +1789,14 @@ if (args.Contains("--ai"))
         Assert(Governance().ResolvePricing("opencode", "lmstudio", "qwen", null).IsFree);
         Assert(Governance().ResolvePricing("opencode", "lmstudio", "m", new AssistantProfile { Group = "Locales", InputCostPerMillion = 9 }).IsFree);
         Assert(Governance().ResolvePricing("opencode", "deepseek", "flash", paid) == new AiPricing(0.00027m, 0.0011m));
+        Assert(Governance().ResolvePricing("deepseek", "deepseek", "flash", paid) == new AiPricing(0.00027m, 0.0011m),
+            "Un motor directo de pago no debe caer a gratis");
         var configured = new AiGovernanceOptions { UsdPer1kInput = 0.001m, UsdPer1kOutput = 0.002m };
         configured.Pricing["deepseek/flash"] = new AiPricing(0.5m, 0.6m);
+        configured.Pricing["deepseek/deepseek-chat"] = new AiPricing(0.00027m, 0.0011m);
         Assert(Governance(configured).ResolvePricing("opencode", "deepseek", "flash", paid) == new AiPricing(0.5m, 0.6m), "La configuración prevalece");
+        Assert(Governance(configured).ResolvePricing("deepseek", "deepseek", "deepseek-chat", null) == new AiPricing(0.00027m, 0.0011m),
+            "El modelo legacy tiene tarifa explícita");
         Assert(Governance(configured).ResolvePricing("opencode", "x", "y", new AssistantProfile { Group = "Pago" }) == new AiPricing(0.001m, 0.002m));
         Assert(Governance(configured).ResolvePricing("opencode", "x", "y", new AssistantProfile { Group = "Gratis" }).IsFree);
     }));

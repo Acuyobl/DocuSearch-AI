@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocuSearch AI — Tus documentos tienen respuestas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<style>
+:root{
+  --paper:#f4f2ec; --paper-2:#eae7df; --white:#fffdf8; --ink:#11151d; --dark:#0f141f;
+  --muted:#626a76; --line:#d7d3c8; --cobalt:#2447f0; --cobalt-2:#1a36c4; --lime:#d7f26b;
+  --coral:#e15b43; --mint:#6ac7a4;
+  --f-head:"Bricolage Grotesque", "Segoe UI", sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", sans-serif;
+  --f-mono:"DM Mono", ui-monospace, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--f-body);overflow:hidden}
+
+/* ---------- Reveal base ---------- */
+.reveal{font-family:var(--f-body);font-size:17px;color:var(--ink)}
+.reveal-viewport{background:var(--paper)}
+.reveal .slides{text-align:left}
+.reveal .slides > section{
+  width:1280px;height:720px;padding:58px 72px 70px;
+  background-color:var(--paper);
+  background-image:radial-gradient(rgba(17,21,29,.10) 1px, transparent 1.2px);
+  background-size:22px 22px;
+}
+.reveal .slides > section.is-dark{background-color:transparent;background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px);color:#eef0f4}
+.reveal .slides > section.is-cobalt{background-color:transparent;background-image:radial-gradient(rgba(255,255,255,.13) 1px, transparent 1.2px);color:#fff}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--f-head);font-weight:600;letter-spacing:-.035em;line-height:1.02;margin:0;text-transform:none;color:inherit}
+.reveal h1{font-size:66px}
+.reveal h2{font-size:52px}
+.reveal h3{font-size:21px;letter-spacing:-.015em;line-height:1.15}
+.reveal p{margin:0;line-height:1.5}
+.reveal ul,.reveal ol{margin:0;padding:0;list-style:none}
+.reveal img{max-width:none;max-height:none;margin:0}
+.c-cobalt{color:var(--cobalt)} .c-coral{color:var(--coral)} .c-lime{color:var(--lime)}
+.mark-lime{background:linear-gradient(transparent 58%, var(--lime) 58%);padding:0 .08em}
+
+/* ---------- Piezas comunes ---------- */
+.kicker{display:flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+.kicker b{font-weight:500;color:var(--ink)}
+.is-dark .kicker,.is-dark .kicker b{color:#aab1bd}.is-dark .kicker b{color:#fff}
+.is-cobalt .kicker,.is-cobalt .kicker b{color:rgba(255,255,255,.8)}
+.kicker .rule{width:34px;height:1px;background:currentColor;opacity:.5}
+.sub{font-size:19px;color:var(--muted);max-width:760px;margin-top:16px !important;line-height:1.5}
+.is-dark .sub{color:#b6bcc7}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink)}
+.chip.lime{background:var(--lime);border-color:var(--lime)}
+.note{display:flex;gap:14px;align-items:flex-start;font-size:16px;line-height:1.5;padding:14px 18px;border-left:3px solid var(--cobalt);background:var(--white);border-radius:0 10px 10px 0;color:var(--ink)}
+.note .tag{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);padding-top:4px;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(106,199,164,.22)}
+
+/* Marco de navegador para las capturas */
+.browser-frame{margin:0;border-radius:14px;overflow:hidden;background:#0d1220;border:1px solid rgba(17,21,29,.18);box-shadow:0 24px 60px -24px rgba(15,20,31,.45),0 2px 0 rgba(255,255,255,.5) inset;position:relative}
+.bf-bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#1a2133;border-bottom:1px solid rgba(255,255,255,.06)}
+.bf-bar i{width:9px;height:9px;border-radius:50%;background:#e15b43}
+.bf-bar i:nth-child(2){background:#e7c14b}.bf-bar i:nth-child(3){background:#6ac7a4}
+.bf-bar span{margin-left:10px;flex:1;max-width:60%;font-family:var(--f-mono);font-size:10.5px;color:#9aa3b5;background:#0f1524;border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser-frame img{display:block;width:100%;height:calc(100% - 30px);object-fit:cover;object-position:left top}
+.browser-frame.auto{height:auto !important}
+.browser-frame.auto img{height:auto;aspect-ratio:16/9}
+.shot-cap{display:flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--f-mono);font-size:11px;letter-spacing:.04em;color:var(--muted)}
+.shot-cap::before{content:"";width:14px;height:1px;background:currentColor}
+.is-dark .shot-cap{color:#9aa3b5}
+
+/* Burbujas de conversación */
+.bubble{border-radius:18px;padding:12px 16px;font-size:15px;line-height:1.45;max-width:340px;box-shadow:0 14px 34px -18px rgba(15,20,31,.5)}
+.bubble.q{background:var(--white);color:var(--ink);border:1px solid var(--line);border-bottom-right-radius:6px}
+.bubble.a{background:var(--ink);color:#fff;border-bottom-left-radius:6px}
+.bubble small{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.cite{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11.5px;font-weight:500;background:var(--lime);color:var(--ink);padding:5px 10px;border-radius:999px}
+.cite svg{width:12px;height:12px}
+.float{animation:float 5.5s ease-in-out infinite alternate}
+.float.d2{animation-delay:-2.6s;animation-duration:6.5s}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+
+/* ---------- 01 Portada ---------- */
+.cover{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;height:100%;align-items:center}
+.cover h1 .c-cobalt{display:block}
+.cover .sub{font-size:19px;max-width:520px}
+.cover .chips{margin-top:28px}
+.status{display:flex;align-items:center;gap:10px;margin-top:26px;font-family:var(--f-mono);font-size:12px;color:var(--ink)}
+.meta{display:flex;gap:22px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.meta b{color:var(--ink);font-weight:500}
+.cobalt-panel{position:relative;background:var(--cobalt);border-radius:24px;padding:58px 36px 52px;display:flex;align-items:center;overflow:visible;
+  background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.2px);background-size:18px 18px}
+.cobalt-panel::after{content:"DocuSearch · asistente";position:absolute;top:16px;left:34px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.cobalt-panel .browser-frame{width:100%;border-color:rgba(255,255,255,.25)}
+.cover .bubble.q{position:absolute;top:-22px;left:-46px;max-width:300px}
+.cover .cite.floaty{position:absolute;right:-18px;bottom:-16px;font-size:12.5px;padding:9px 14px;box-shadow:0 14px 30px -14px rgba(15,20,31,.55)}
+
+/* ---------- 02 Problema ---------- */
+.problem{display:grid;grid-template-columns:1fr 1fr;gap:54px;height:100%}
+.problem h2 .c-coral{display:block}
+.plist{margin-top:34px !important;display:grid;gap:16px}
+.plist li{display:grid;grid-template-columns:46px 1fr;gap:14px;padding:16px 0;border-top:1px solid rgba(255,255,255,.12)}
+.plist .n{font-family:var(--f-mono);font-size:13px;color:var(--coral);padding-top:4px}
+.plist h3{color:#fff;font-size:22px}
+.plist p{color:#aeb5c1;font-size:15.5px;margin-top:5px !important}
+.quote{margin-top:22px !important;font-family:var(--f-head);font-size:24px;letter-spacing:-.02em;line-height:1.2;color:#fff}
+.quote span{color:var(--lime)}
+.problem .shot{align-self:center}
+.problem .browser-frame{height:420px;border-color:rgba(255,255,255,.12)}
+
+/* ---------- 03 Idea ---------- */
+.duo{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;margin-top:34px}
+.duo .browser-frame{height:300px}
+.arrow-c{width:56px;height:56px;margin:0 auto;border-radius:50%;background:var(--cobalt);display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px -10px rgba(36,71,240,.7)}
+.arrow-c svg{width:24px;height:24px}
+.idea .note{margin-top:30px}
+
+/* ---------- 04 Cómo funciona ---------- */
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:38px}
+.step{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px 20px 22px;position:relative;overflow:hidden;min-height:204px}
+.step::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--c,var(--cobalt))}
+.step .num{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.step .ico{width:40px;height:40px;border-radius:10px;background:var(--paper);display:grid;place-items:center;margin:14px 0 14px}
+.step .ico svg{width:21px;height:21px;color:var(--ink)}
+.step p{font-size:15px;color:var(--muted);margin-top:8px !important}
+.how .chips{margin-top:24px}
+.how .note{margin-top:20px}
+
+/* ---------- 05 Pregunta ---------- */
+.ask{display:grid;grid-template-columns:1.45fr 1fr;gap:40px;margin-top:28px;align-items:start}
+.ask .browser-frame{height:440px}
+.qbox{background:var(--white);border:1.5px solid var(--cobalt);border-radius:16px;padding:16px 18px;min-height:110px;box-shadow:0 18px 40px -26px rgba(36,71,240,.6)}
+.qbox small{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt)}
+.qbox p{font-size:18px;line-height:1.45;margin-top:6px !important;min-height:52px}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--cobalt);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.caret.done{display:none}
+@keyframes blink{50%{opacity:0}}
+.callouts{display:grid;gap:12px;margin-top:20px}
+.callout{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.callout .k{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-size:12px;font-weight:500;background:var(--ink);color:#fff}
+.callout:nth-child(2) .k{background:var(--cobalt)}
+.callout:nth-child(3) .k{background:var(--lime);color:var(--ink)}
+.callout b{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.callout p{font-size:15px;color:var(--muted);margin-top:2px !important}
+
+/* ---------- 06 RAG ---------- */
+.rag{display:grid;grid-template-columns:1fr 1.05fr;gap:50px;height:100%;align-items:start}
+.rag .sub{font-size:17.5px}
+.vsteps{margin-top:24px !important;position:relative}
+.vsteps::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:2px;background:linear-gradient(var(--cobalt),var(--lime))}
+.vsteps li{display:grid;grid-template-columns:36px 1fr;gap:16px;padding:10px 0;position:relative}
+.vsteps .k{width:36px;height:36px;border-radius:50%;background:var(--white);border:2px solid var(--cobalt);display:grid;place-items:center;font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--cobalt);z-index:1}
+.vsteps li:last-child .k{border-color:#a9c33a;background:var(--lime);color:var(--ink)}
+.vsteps p{font-size:15px;color:var(--muted);margin-top:3px !important}
+.motto{margin-top:20px !important;font-family:var(--f-head);font-size:27px;letter-spacing:-.025em;line-height:1.15}
+.rag .shot{padding-top:12px}
+.rag .browser-frame{height:430px}
+
+/* ---------- 07 Agentes ---------- */
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.acard{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px 18px;display:flex;flex-direction:column;gap:14px;min-height:218px}
+.acard .lab{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--cobalt);display:flex;align-items:center;gap:8px}
+.acard .lab::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.acard .bubble{max-width:none;box-shadow:none;font-size:15.5px;background:var(--paper);border:1px solid var(--line)}
+.acard .out{margin-top:auto;font-size:13.5px;color:var(--muted)}
+.acard.verify{background:var(--ink);color:#fff;border-color:var(--ink)}
+.acard.verify .lab{color:var(--mint)}
+.acard.verify .bubble{background:rgba(106,199,164,.12);border-color:rgba(106,199,164,.4);color:#e9fbf3}
+.acard.verify .out{color:#aeb5c1}
+.agents-wrap .note{margin-top:22px}
+
+/* ---------- 08 MCP ---------- */
+.mcp{display:grid;grid-template-columns:230px 1fr 300px;align-items:center;margin-top:36px;gap:0}
+.clients{display:grid;gap:12px}
+.client{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:500}
+.client .ic{width:30px;height:30px;border-radius:8px;background:var(--paper-2);display:grid;place-items:center;font-family:var(--f-mono);font-size:12px}
+.track{position:relative;height:150px;margin:0 18px}
+.track .wire{position:absolute;left:0;right:0;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 8px,transparent 8px 14px);opacity:.35}
+.track .lbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:12px;padding:9px 14px;border-radius:999px;display:flex;align-items:center;gap:8px;z-index:2}
+.track .lbl svg{width:14px;height:14px;color:var(--lime)}
+.packet{position:absolute;top:50%;left:0;width:22px;height:22px;margin-top:-11px;border-radius:6px;background:var(--lime);border:2px solid var(--ink);animation:travel 3.2s cubic-bezier(.45,.05,.55,.95) infinite;z-index:1}
+.packet.p2{animation-delay:-1.6s}
+@keyframes travel{0%{left:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{left:calc(100% - 22px);opacity:0}}
+.target{background:var(--cobalt);color:#fff;border-radius:18px;padding:24px 22px;background-image:radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.2px);background-size:16px 16px;box-shadow:0 22px 44px -22px rgba(36,71,240,.8)}
+.target h3{font-size:24px}
+.target p{font-family:var(--f-mono);font-size:12px;opacity:.85;margin-top:6px !important}
+.target .chips{margin-top:14px}
+.target .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.adv3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.adv{padding:14px 0 0;border-top:2px solid var(--ink)}
+.adv b{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;font-weight:500}
+.adv p{font-size:15px;color:var(--muted);margin-top:4px !important}
+.mcp-wrap .note{margin-top:20px}
+
+/* ---------- 09 Seguridad ---------- */
+.sec{display:grid;grid-template-columns:1.25fr 1fr;gap:46px;margin-top:28px;align-items:start}
+.shots-stack{position:relative;height:430px}
+.shots-stack .browser-frame{position:absolute;width:82%;height:300px}
+.shots-stack .s1{left:0;top:0}
+.shots-stack .s2{right:0;bottom:0}
+.shots-stack .tagcap{position:absolute;font-family:var(--f-mono);font-size:10.5px;background:var(--ink);color:#fff;padding:5px 9px;border-radius:6px;z-index:3}
+.msgs{display:grid;gap:14px}
+.msg{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px}
+.msg .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--paper-2)}
+.msg .ic svg{width:22px;height:22px}
+.msg p{font-size:15px;color:var(--muted);margin-top:3px !important}
+
+/* ---------- 10 Todo en una app ---------- */
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.gallery .browser-frame{height:268px}
+.gallery .bf-bar span{max-width:75%}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.three div{display:flex;align-items:center;gap:12px;font-family:var(--f-head);font-size:22px;letter-spacing:-.02em;padding:16px 18px;background:var(--white);border:1px solid var(--line);border-radius:14px}
+.three svg{width:22px;height:22px;color:var(--cobalt);flex:none}
+
+/* ---------- 11 Resultados ---------- */
+.results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:28px}
+.results > *{min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.stat .v{font-family:var(--f-head);font-size:46px;letter-spacing:-.04em;line-height:1}
+.stat .l{font-size:14px;color:var(--muted);margin-top:4px}
+.stat:nth-child(1) .v{color:var(--cobalt)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:20px !important}
+.checks li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.35}
+.checks svg{width:16px;height:16px;flex:none;margin-top:2px;color:#2f8f6a}
+.chart-card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px 22px 16px;display:flex;flex-direction:column}
+.chart-card h3{font-size:20px}
+.chart-card .cap{font-size:14px;color:var(--muted);margin-top:4px !important}
+.chart-box{position:relative;height:280px;width:100%;margin-top:12px;overflow:hidden}
+.chart-card .src{margin-top:10px !important;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+
+/* ---------- 12 Demo y cierre ---------- */
+.demo{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;margin-top:26px;align-items:start}
+.dsteps{display:grid;gap:10px}
+.dsteps li{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:12px;padding:11px 14px;background:var(--white);border:1px solid var(--line);border-radius:12px;font-size:17px;font-weight:500}
+.dsteps .k{font-family:var(--f-mono);font-size:12px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--paper-2)}
+.dsteps li:nth-child(3) .k{background:var(--lime)}
+.demo .browser-frame{height:370px}
+.closing{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+.closing .big{font-family:var(--f-head);font-size:30px;letter-spacing:-.03em}
+.closing .pill{font-family:var(--f-mono);font-size:12px;background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px}
+
+/* ---------- 13 Despedida ---------- */
+.bye{display:grid;grid-template-columns:1.15fr 1fr;gap:50px;height:100%;align-items:center}
+.bye h1{font-size:132px;letter-spacing:-.055em;line-height:.9}
+.bye h1 span{color:var(--lime)}
+.bye .sub{color:rgba(255,255,255,.85);font-size:22px;max-width:520px}
+.bye .row{display:flex;align-items:center;gap:14px;margin-top:34px}
+.bye .pill-l{font-family:var(--f-mono);font-size:13px;background:var(--lime);color:var(--ink);padding:11px 18px;border-radius:999px;font-weight:500}
+.bye .pill-o{font-family:var(--f-mono);font-size:12px;color:#fff;border:1px solid rgba(255,255,255,.45);padding:10px 16px;border-radius:999px}
+.bye .meta{border-top-color:rgba(255,255,255,.25);color:rgba(255,255,255,.75)}
+.bye .meta b{color:#fff}
+.convo{position:relative;display:grid;gap:16px;justify-items:start}
+.convo .bubble{max-width:360px;font-size:16px}
+.convo .bubble.q{justify-self:end}
+.convo .bubble.a{background:var(--ink);box-shadow:0 22px 40px -20px rgba(0,0,0,.6)}
+.convo .bubble.a .cite{margin-top:10px}
+.convo .sig{justify-self:end;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+
+
+/* ---------- RAG: recorrido de una pregunta ---------- */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:34px;position:relative}
+.pipe::before{content:"";position:absolute;left:6%;right:6%;top:31px;height:2px;background:linear-gradient(90deg,var(--cobalt),var(--mint),var(--lime))}
+.pstage{position:relative;padding:0 10px;text-align:left}
+.pstage .k{width:62px;height:62px;border-radius:18px;background:var(--white);border:2px solid var(--ink);display:grid;place-items:center;position:relative;z-index:1;margin-bottom:16px}
+.pstage .k svg{width:26px;height:26px}
+.pstage:nth-child(2) .k{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.pstage:nth-child(5) .k{background:var(--lime);border-color:var(--ink)}
+.pstage b{display:block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
+.pstage h3{font-size:19px}
+.pstage p{font-size:14.5px;color:var(--muted);margin-top:6px !important;line-height:1.45}
+.pstage .ben{display:inline-block;margin-top:10px;font-family:var(--f-mono);font-size:11px;background:var(--paper-2);border-radius:6px;padding:4px 8px;color:var(--ink)}
+.pipe-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.pf{display:flex;gap:12px;align-items:flex-start;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pf svg{width:22px;height:22px;flex:none;color:var(--cobalt);margin-top:2px}
+.pf strong{display:block;font-size:15.5px}
+.pf span{font-size:14px;color:var(--muted)}
+
+/* ---------- RAG: calidad medida ---------- */
+.quality{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;margin-top:26px}
+.quality > *{min-width:0}
+.metric-rows{display:grid;gap:14px}
+.mrow{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.mrow .top{display:flex;justify-content:space-between;align-items:baseline}
+.mrow h3{font-size:18px}
+.mrow .delta{font-family:var(--f-mono);font-size:12px;font-weight:500;background:var(--lime);padding:3px 8px;border-radius:999px}
+.mrow p{font-size:13.5px;color:var(--muted);margin-top:2px !important}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bar{display:grid;grid-template-columns:78px 1fr 46px;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.bar .tr{height:12px;border-radius:6px;background:var(--paper-2);overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:#b9b5aa;width:var(--w);transform-origin:left}
+.bar.new .fl{background:var(--cobalt)}
+.bar.new{color:var(--ink);font-weight:500}
+.engines{display:flex;flex-direction:column;gap:12px}
+.eng-card{background:var(--ink);color:#fff;border-radius:16px;padding:18px 20px}
+.eng-card h3{font-size:19px}
+.eng-card .list{display:grid;gap:8px;margin-top:12px}
+.eng-card .it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);font-size:14.5px}
+.eng-card .it small{font-family:var(--f-mono);font-size:10.5px;color:var(--mint);white-space:nowrap}
+.small-note{font-family:var(--f-mono);font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ---------- Equipo de agentes ---------- */
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.agent{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.agent .id{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;color:var(--muted)}
+.agent .kind{font-size:9.5px;letter-spacing:.08em;padding:3px 7px;border-radius:999px;background:var(--paper-2);color:var(--ink)}
+.agent .kind.ia{background:var(--cobalt);color:#fff}
+.agent h3{font-size:18px}
+.agent p{font-size:13.5px;color:var(--muted);line-height:1.4}
+.agent.star{background:var(--ink);border-color:var(--ink);color:#fff}
+.agent.star .id{color:#aab1bd}.agent.star p{color:#c3c8d1}
+.agent.star .kind{background:var(--mint);color:var(--ink)}
+.team-foot{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin-top:20px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+.team-foot .big{font-family:var(--f-head);font-size:44px;letter-spacing:-.04em;line-height:1;color:var(--cobalt)}
+.team-foot p{font-size:15px}
+
+/* ---------- MCP: herramientas y garantías ---------- */
+.mcp2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;margin-top:26px}
+.tools{display:grid;gap:10px}
+.tool{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.tool code{font-family:var(--f-mono);font-size:12.5px;background:var(--ink);color:var(--lime);padding:5px 9px;border-radius:7px;white-space:nowrap}
+.tool p{font-size:14.5px;color:var(--ink)}
+.tool span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.guar{background:var(--cobalt);color:#fff;border-radius:18px;padding:20px 22px;background-image:radial-gradient(rgba(255,255,255,.12) 1px, transparent 1.2px);background-size:16px 16px}
+.guar h3{font-size:20px}
+.guar ul{display:grid;gap:9px;margin-top:14px !important}
+.guar li{display:flex;gap:10px;font-size:14.5px;line-height:1.4}
+.guar li svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--lime)}
+.transports{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tp{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:11px 13px}
+.tp b{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em}
+.tp p{font-size:13px;color:var(--muted);margin-top:3px !important}
+
+/* ---------- MCP: ejemplo en el editor ---------- */
+.editor{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;margin-top:24px;align-items:start}
+.term{background:#0d1220;border-radius:14px;overflow:hidden;border:1px solid rgba(17,21,29,.2);box-shadow:0 24px 60px -24px rgba(15,20,31,.5)}
+.term .body{padding:16px 18px;font-family:var(--f-mono);font-size:12.5px;line-height:1.6;color:#cfd5e2;display:grid;gap:10px}
+.term .u{color:#fff}
+.term .u::before{content:"› ";color:var(--lime)}
+.term .call{border-left:2px solid var(--cobalt);padding-left:10px;color:#9aa3b5}
+.term .call b{color:#8fa4ff;font-weight:500}
+.term .ok{color:var(--mint)}
+.term .ans{color:#e9ecf2;background:rgba(255,255,255,.05);border-radius:10px;padding:10px 12px;font-family:var(--f-body);font-size:13.5px;line-height:1.5}
+.term .ans .cite{margin-top:8px}
+.usecases{display:grid;gap:12px}
+.uc{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.uc b{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:var(--cobalt)}
+.uc p{font-size:15px;margin-top:4px !important}
+.illus{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);margin-top:10px}
+
+/* ---------- Por qué DocuSearch ---------- */
+.cmp{width:100%;border-collapse:separate;border-spacing:0;margin-top:26px;font-size:15px}
+.cmp th{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:var(--muted);text-align:center;padding:10px 12px;border-bottom:2px solid var(--ink)}
+.cmp th:first-child{text-align:left}
+.cmp th.us{color:#fff;background:var(--cobalt);border-radius:12px 12px 0 0;border-bottom-color:var(--cobalt)}
+.cmp td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:center;background:rgba(255,253,248,.7)}
+.cmp td:first-child{text-align:left;font-weight:500}
+.cmp td.us{background:rgba(36,71,240,.07);font-weight:600;color:var(--cobalt)}
+.cmp tr:last-child td.us{border-radius:0 0 12px 12px}
+.cmp td svg{width:18px;height:18px;vertical-align:-4px}
+.cmp .yes{color:#2f8f6a}.cmp .no{color:var(--coral)}.cmp .mid{color:#b08a1e}
+.cmp .lbl{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.cmp td.us .lbl{color:var(--cobalt)}
+/* ---------- Interfaz: footer, barra de progreso, botones, ayuda ---------- */
+.ui-progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:30;background:transparent}
+.ui-progress span{display:block;height:100%;width:0;background:var(--cobalt);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+body.on-dark .ui-progress span,body.on-cobalt .ui-progress span{background:var(--lime)}
+.ui-footer{position:fixed;left:22px;bottom:16px;z-index:30;display:flex;align-items:center;gap:14px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);pointer-events:none}
+.ui-footer .count{color:var(--ink);font-weight:500}
+body.on-dark .ui-footer,body.on-cobalt .ui-footer{color:rgba(255,255,255,.7)}
+body.on-dark .ui-footer .count,body.on-cobalt .ui-footer .count{color:#fff}
+.ui-rail{position:fixed;right:18px;bottom:12px;z-index:30;display:flex;gap:6px}
+.ui-rail button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,253,248,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .15s}
+.ui-rail button:hover{background:#fff;transform:translateY(-1px)}
+.ui-rail button svg{width:17px;height:17px}
+.ui-rail .sep{width:1px;background:var(--line);margin:4px 2px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+body.on-dark .ui-rail button:focus-visible,body.on-cobalt .ui-rail button:focus-visible{outline-color:var(--lime)}
+.help{position:fixed;inset:0;z-index:50;background:rgba(15,20,31,.55);display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.help.open{display:flex}
+.help .box{background:var(--white);color:var(--ink);border-radius:18px;padding:28px 30px;width:min(440px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+.help h2{font-family:var(--f-head);font-size:28px;letter-spacing:-.03em;margin:0 0 14px}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0;font-size:15px}
+.help dt{font-family:var(--f-mono);font-size:12px}
+.help kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 7px;background:var(--paper)}
+.help dd{margin:0;color:var(--muted)}
+.help .close{margin-top:20px;width:100%;padding:11px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-family:var(--f-body);font-size:15px;cursor:pointer}
+
+@media (max-width:640px){
+  .ui-footer .brand-l{display:none}
+  .ui-rail button{width:32px;height:32px}
+  .ui-rail .opt{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .float,.packet,.caret{animation:none !important}
+  .packet.p2{display:none}
+  .packet{left:calc(50% + 70px)}
+  .ui-progress span{transition:none}
+}
+@media print{
+  .ui-rail,.ui-footer,.ui-progress,.help{display:none !important}
+  .float,.packet,.caret{animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="ui-progress" aria-hidden="true"><span id="progress"></span></div>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ======================= 01 · PORTADA ======================= -->
+<section data-name="Portada" aria-label="Portada">
+  <div class="cover">
+    <div>
+      <div class="kicker" data-anim><b>01</b><span class="rule"></span>Repositorio + preguntas</div>
+      <h1 data-anim>Tus documentos <span class="c-cobalt">tienen respuestas.</span></h1>
+      <p class="sub" data-anim>Pregunta en lenguaje natural. DocuSearch busca en tu repositorio y responde citando el documento y la página exacta.</p>
+      <div class="chips" data-anim><span class="chip">.NET 10</span><span class="chip">Blazor</span><span class="chip">RAG</span><span class="chip">Agentes</span><span class="chip">MCP</span></div>
+      <div class="status" data-anim><span class="dot"></span>repositorio operativo · permisos en servidor</div>
+      <div class="meta" data-anim><span><b>Equipo DocuSearch AI</b></span><span id="nslides">18 diapositivas</span><span>~15 min</span></div>
+    </div>
+    <div class="cobalt-panel" data-anim>
+      <figure class="browser-frame auto">
+        <div class="bf-bar"><i></i><i></i><i></i><span>docusearch · asistente IA documental</span></div>
+        <img src="assets/agent.png" alt="Captura real del Asistente IA de DocuSearch: una pregunta sobre el contrato de servicios y la respuesta con cita al documento y la página.">
+      </figure>
+      <div class="bubble q float"><small>Tú</small>¿Qué nivel de servicio garantiza el contrato?</div>
+      <span class="cite floaty float d2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>respuesta con cita</span>
+    </div>
+  </div>
+  <aside class="notes">Abrimos con la promesa del producto: tus documentos ya tienen las respuestas, solo falta poder preguntarles. DocuSearch es un repositorio documental donde se pregunta en lenguaje natural y la respuesta llega con el documento y la página. A la derecha hay una captura real del asistente; nada de lo que veremos es un mockup.</aside>
+</section>
+
+<!-- ======================= 02 · PROBLEMA ======================= -->
+<section class="is-dark" data-background-color="#0f141f" data-name="Problema" aria-label="El problema">
+  <div class="problem">
+    <div>
+      <div class="kicker" data-anim><b>02</b><span class="rule"></span>El problema</div>
+      <h2 data-anim>La información está. <span class="c-coral">La respuesta no.</span></h2>
+      <ol class="plist">
+        <li data-anim><span class="n">01</span><div><h3>Está todo disperso</h3><p>PDFs, carpetas y correos sin un lugar único para preguntar.</p></div></li>
+        <li data-anim><span class="n">02</span><div><h3>Encontrar no es entender</h3><p>Una búsqueda devuelve fragmentos, no siempre la respuesta.</p></div></li>
+        <li data-anim><span class="n">03</span><div><h3>La IA puede inventar</h3><p>Sin fuente no sabes qué creer ni qué permiso tenía.</p></div></li>
+      </ol>
+      <p class="quote" data-anim>“No faltaba información. <span>Faltaba una respuesta comprobable.</span>”</p>
+    </div>
+    <div class="shot">
+      <figure class="browser-frame" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>búsqueda · mantenimiento preventivo</span></div>
+        <img src="assets/search.png" alt="Captura real del buscador: la consulta «mantenimiento preventivo» devuelve cinco fragmentos de distintos documentos.">
+      </figure>
+      <div class="shot-cap" data-anim>5 fragmentos encontrados · ¿cuál es la respuesta?</div>
+    </div>
+  </div>
+  <aside class="notes">El problema no es la falta de información: está en PDFs, carpetas y correos. Buscar devuelve fragmentos, pero alguien todavía tiene que leerlos y deducir la respuesta. Y si se usa una IA genérica, no sabemos de dónde salió lo que dice ni si esa persona podía verlo.</aside>
+</section>
+
+<!-- ======================= 03 · LA IDEA ======================= -->
+<section data-name="La idea" aria-label="La idea">
+  <div class="idea">
+    <div class="kicker" data-anim><b>03</b><span class="rule"></span>La idea</div>
+    <h2 data-anim>Tus documentos <span class="c-cobalt">conversan contigo.</span></h2>
+    <p class="sub" data-anim>Primero se organiza el repositorio. Después se pregunta en lenguaje natural y la respuesta vuelve a la fuente.</p>
+    <div class="duo">
+      <div>
+        <figure class="browser-frame" data-anim>
+          <div class="bf-bar"><i></i><i></i><i></i><span>repositorio · panel</span></div>
+          <img src="assets/dashboard.png" alt="Captura real del panel de DocuSearch con expedientes, páginas con texto y distribución por departamento.">
+        </figure>
+        <div class="shot-cap" data-anim>tus documentos, ordenados</div>
+      </div>
+      <div class="arrow-c" data-anim aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div>
+        <figure class="browser-frame" data-anim>
+          <div class="bf-bar"><i></i><i></i><i></i><span>asistente · pregunta y respuesta</span></div>
+          <img src="assets/agent.png" alt="Captura real del asistente con una pregunta en lenguaje natural y su respuesta citada.">
+        </figure>
+        <div class="shot-cap" data-anim>una pregunta, una respuesta con fuente</div>
+      </div>
+    </div>
+    <div class="note" data-anim><span class="tag">La diferencia</span><span>No buscas entre archivos. <span class="mark-lime">Preguntas y recibes una respuesta que puedes comprobar.</span></span></div>
+  </div>
+  <aside class="notes">La idea es sencilla: primero el repositorio, ordenado y con permisos. Encima, una conversación. La diferencia con un buscador es que no devuelve una lista de archivos, sino una respuesta que remite a su fuente.</aside>
+</section>
+
+<!-- ======================= 04 · CÓMO FUNCIONA ======================= -->
+<section data-name="Cómo funciona" aria-label="Cómo funciona">
+  <div class="how">
+    <div class="kicker" data-anim><b>04</b><span class="rule"></span>Cómo funciona</div>
+    <h2 data-anim>Sube. Pregunta. Recibe. <span class="c-cobalt">Comprueba.</span></h2>
+    <div class="steps4">
+      <div class="step" style="--c:var(--cobalt)" data-anim><span class="num">PASO 01</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div><h3>Sube tus PDFs</h3><p>Individual o en lote; la app guarda el archivo y sus datos.</p></div>
+      <div class="step" style="--c:var(--mint)" data-anim><span class="num">PASO 02</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><h3>Se prepara</h3><p>Extrae el texto, lo ordena y lo deja listo para consultar.</p></div>
+      <div class="step" style="--c:var(--ink)" data-anim><span class="num">PASO 03</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div><h3>Pregunta</h3><p>Escribe como hablarías; sin palabras clave ni códigos.</p></div>
+      <div class="step" style="--c:var(--lime)" data-anim><span class="num">PASO 04</span><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Recibe y comprueba</h3><p>Obtienes la respuesta con el documento y la página.</p></div>
+    </div>
+    <div class="chips" data-anim><span class="chip">PDF · hasta 25 MB</span><span class="chip">texto por página</span><span class="chip lime">cita verificable</span><span class="chip">modo extractivo si no hay IA</span></div>
+    <div class="note" data-anim><span class="tag">Sin saber dónde</span><span>No necesitas saber dónde está el dato. La app busca en las fuentes permitidas y te devuelve la evidencia.</span></div>
+  </div>
+  <aside class="notes">Cuatro pasos. Se suben los PDFs, uno a uno o en lote. La app extrae el texto por página y lo deja listo. Luego se pregunta como se hablaría, y la respuesta llega con el documento y la página. Si no hay un modelo de IA disponible, la app sigue funcionando en modo extractivo.</aside>
+</section>
+
+<!-- ======================= 05 · PREGUNTA ======================= -->
+<section data-name="Pregunta" aria-label="Pregunta en lenguaje natural" data-typewriter>
+  <div class="kicker" data-anim><b>05</b><span class="rule"></span>Pregunta en lenguaje natural</div>
+  <h2 data-anim>Una pregunta normal. <span class="c-cobalt">Una respuesta con fuente.</span></h2>
+  <div class="ask">
+    <div>
+      <figure class="browser-frame auto" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>asistente IA documental</span></div>
+        <img src="assets/agent.png" alt="Captura real del asistente: la pregunta sobre el contrato de servicios 2026, una respuesta en lenguaje claro y la cita CNT-2026, página 2.">
+      </figure>
+      <div class="shot-cap" data-anim>captura real · pregunta y respuesta con fuente</div>
+    </div>
+    <div>
+      <div class="qbox" data-anim>
+        <small>Tu consulta</small>
+        <p><span id="tw" data-text="¿Qué cubre el contrato de servicios y qué nivel de servicio garantiza?" aria-label="¿Qué cubre el contrato de servicios y qué nivel de servicio garantiza?">¿Qué cubre el contrato de servicios y qué nivel de servicio garantiza?</span><span class="caret done" id="caret" aria-hidden="true"></span></p>
+      </div>
+      <div class="callouts">
+        <div class="callout" data-anim><span class="k">1</span><div><b>pregunta</b><p>No hay que usar palabras clave ni códigos.</p></div></div>
+        <div class="callout" data-anim><span class="k">2</span><div><b>respuesta</b><p>Explica con lenguaje claro; no copia un muro de texto.</p></div></div>
+        <div class="callout" data-anim><span class="k">3</span><div><b>cita</b><p>Documento y página al final; se pueden abrir.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Esta es la experiencia central. Se escribe una pregunta normal, como la que vemos aparecer. La respuesta explica en lenguaje claro y termina con la cita: el código del documento y la página, que se pueden abrir para comprobar.</aside>
+</section>
+
+<!-- ======================= 06 · RAG ======================= -->
+<section data-name="RAG" aria-label="RAG explicado simple">
+  <div class="rag">
+    <div>
+      <div class="kicker" data-anim><b>06</b><span class="rule"></span>RAG, explicado simple</div>
+      <h2 data-anim>Busca, lee <span class="c-cobalt">y cita.</span></h2>
+      <p class="sub" data-anim>Antes de responder, la app recupera los fragmentos relevantes de tus documentos y le pide al modelo que use solo esa información.</p>
+      <ol class="vsteps">
+        <li data-anim><span class="k">1</span><div><h3>Busca en tu repositorio</h3><p>Encuentra pasajes relacionados, no toda la biblioteca.</p></div></li>
+        <li data-anim><span class="k">2</span><div><h3>Lee solo lo necesario</h3><p>Recibe el contexto justo, sin conocimiento externo.</p></div></li>
+        <li data-anim><span class="k">3</span><div><h3>Responde con cita</h3><p>Documento y página; si no hay información, lo declara.</p></div></li>
+      </ol>
+      <p class="motto" data-anim>Buscar no es inventar. <span class="mark-lime">Citar no es decorar.</span></p>
+    </div>
+    <div class="shot">
+      <figure class="browser-frame" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>fragmentos recuperados</span></div>
+        <img src="assets/search.png" alt="Captura real de fragmentos recuperados del repositorio, con código de documento, página y relevancia.">
+      </figure>
+      <div class="shot-cap" data-anim>cada respuesta nace de fragmentos como estos</div>
+    </div>
+  </div>
+  <aside class="notes">RAG significa que, antes de responder, la app busca en el repositorio. Toma solo los fragmentos relevantes y le pide al modelo que conteste con esa información y nada más. Si los documentos no lo dicen, la respuesta lo reconoce en lugar de inventar.</aside>
+</section>
+
+
+<!-- ======================= RAG · CÓMO ENCUENTRA LA RESPUESTA ======================= -->
+<section data-name="Recorrido RAG" aria-label="Cómo encuentra la respuesta correcta">
+  <div class="kicker" data-anim><b>00</b><span class="rule"></span>RAG por dentro, sin jerga</div>
+  <h2 data-anim>Así encuentra <span class="c-cobalt">la respuesta correcta.</span></h2>
+  <p class="sub" data-anim>Cada pregunta recorre cinco etapas en segundos. Cada etapa existe para que la respuesta sea precisa y comprobable.</p>
+  <div class="pipe">
+    <div class="pstage" data-anim><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div><b>01 · ENTIENDE</b><h3>Lee la intención</h3><p>Convierte la pregunta en significado, en español, inglés y otros idiomas.</p><span class="ben">sinónimos · multilingüe</span></div>
+    <div class="pstage" data-anim><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><b>02 · BUSCA DOBLE</b><h3>Significado + palabra exacta</h3><p>Combina búsqueda semántica y por términos en todo el repositorio.</p><span class="ben">no pierde códigos ni cifras</span></div>
+    <div class="pstage" data-anim><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div><b>03 · ORDENA</b><h3>Un experto reordena</h3><p>Un modelo especializado compara pregunta y pasaje, y sube lo más pertinente.</p><span class="ben">lo mejor, arriba</span></div>
+    <div class="pstage" data-anim><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div><b>04 · REDACTA</b><h3>Responde completo</h3><p>Une los pasajes por página y explica cifras, plazos, condiciones y excepciones.</p><span class="ben">solo con tus fuentes</span></div>
+    <div class="pstage" data-anim><div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><b>05 · VERIFICA</b><h3>Revisa antes de mostrar</h3><p>Cada cita debe existir, estar autorizada y constar en la página.</p><span class="ben">sin citas inventadas</span></div>
+  </div>
+  <div class="pipe-foot">
+    <div class="pf" data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><strong>Permisos antes de buscar</strong><span>Solo entra en la búsqueda lo que el usuario puede leer.</span></div></div>
+    <div class="pf" data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><div><strong>Siempre responde algo útil</strong><span>Si la IA no está disponible, devuelve los pasajes con su cita.</span></div></div>
+    <div class="pf" data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><div><strong>Honesta con lo que falta</strong><span>Si los documentos no lo dicen, lo declara en vez de inventar.</span></div></div>
+  </div>
+  <aside class="notes">Aquí abrimos la caja sin tecnicismos. La pregunta se entiende por significado, incluso en otro idioma; se busca a la vez por significado y por palabra exacta, para no perder códigos ni cifras; un modelo experto reordena los pasajes; se redacta una respuesta completa solo con esas fuentes y, antes de mostrarla, un verificador revisa cada cita. Los permisos se aplican antes de buscar, no después.</aside>
+</section>
+
+<!-- ======================= RAG · CALIDAD MEDIDA ======================= -->
+<section data-name="Calidad RAG" aria-label="Calidad medida">
+  <div class="kicker" data-anim><b>00</b><span class="rule"></span>Calidad medida, no prometida</div>
+  <h2 data-anim>Lo medimos <span class="c-cobalt">pregunta por pregunta.</span></h2>
+  <div class="quality">
+    <div class="metric-rows">
+      <div class="mrow" data-anim>
+        <div class="top"><h3>Encuentra la página correcta</h3><span class="delta">+15 %</span></div>
+        <p>Preguntas en las que la página que tiene la respuesta aparece entre las fuentes.</p>
+        <div class="bars"><div class="bar"><span>anterior</span><div class="tr"><div class="fl" style="--w:66.7%"></div></div><span>0,667</span></div><div class="bar new"><span>actual</span><div class="tr"><div class="fl" style="--w:76.7%"></div></div><span>0,767</span></div></div>
+      </div>
+      <div class="mrow" data-anim>
+        <div class="top"><h3>La pone en primer lugar</h3><span class="delta">×1,8</span></div>
+        <p>Cuán arriba aparece la fuente correcta (MRR; 1 = siempre la primera).</p>
+        <div class="bars"><div class="bar"><span>anterior</span><div class="tr"><div class="fl" style="--w:34.2%"></div></div><span>0,342</span></div><div class="bar new"><span>actual</span><div class="tr"><div class="fl" style="--w:63.1%"></div></div><span>0,631</span></div></div>
+      </div>
+      <div class="mrow" data-anim>
+        <div class="top"><h3>Menos ruido en el contexto</h3><span class="delta">×3,3</span></div>
+        <p>Proporción de fuentes entregadas al modelo que son realmente pertinentes.</p>
+        <div class="bars"><div class="bar"><span>anterior</span><div class="tr"><div class="fl" style="--w:10.5%"></div></div><span>0,105</span></div><div class="bar new"><span>actual</span><div class="tr"><div class="fl" style="--w:34.6%"></div></div><span>0,346</span></div></div>
+      </div>
+      <p class="small-note" data-anim>30 preguntas reales sobre el repositorio de demostración (13 documentos, 99 páginas), acierto por página · 28/11/2026.</p>
+    </div>
+    <div class="engines">
+      <div class="eng-card" data-anim>
+        <h3>Motor de IA a tu elección</h3>
+        <div class="list">
+          <div class="it">DeepSeek vía OpenCode <small>generativo</small></div>
+          <div class="it">Agente LangGraph <small>varios pasos</small></div>
+          <div class="it">Modo extractivo <small>sin IA generativa</small></div>
+        </div>
+      </div>
+      <div class="pf" data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div><strong>Presupuesto de IA bajo control</strong><span>Consumo visible y límite mensual que el administrador fija.</span></div></div>
+      <div class="pf" data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><div><strong>Calidad observable</strong><span>Cobertura, confianza, rechazos del verificador y latencia por motor.</span></div></div>
+    </div>
+  </div>
+  <aside class="notes">No pedimos fe: medimos. Con 30 preguntas reales sobre el repositorio de demostración, la versión actual encuentra la página correcta en el 77 % de los casos, frente al 67 % anterior, y la coloca mucho más arriba. Además, el motor de IA se puede elegir, el gasto tiene un límite mensual y la calidad del asistente se observa en un panel propio.</aside>
+</section>
+<!-- ======================= 07 · AGENTES ======================= -->
+<section data-name="Agentes" aria-label="Agentes">
+  <div class="agents-wrap">
+    <div class="kicker" data-anim><b>07</b><span class="rule"></span>Agentes</div>
+    <h2 data-anim>No solo busca. <span class="c-cobalt">También organiza y revisa.</span></h2>
+    <p class="sub" data-anim>Cuando la pregunta necesita varios pasos, el agente planifica, consulta las fuentes autorizadas y revisa su respuesta antes de mostrarla.</p>
+    <div class="agents">
+      <div class="acard" data-anim><span class="lab">RESUME</span><div class="bubble q">“Hazme un resumen de este contrato en tres puntos.”</div><span class="out">Síntesis con sus fuentes citadas.</span></div>
+      <div class="acard" data-anim><span class="lab">COMPARA</span><div class="bubble q">“¿Qué cambia entre la versión A y la versión B?”</div><span class="out">Diferencias entre versiones, con su fuente.</span></div>
+      <div class="acard" data-anim><span class="lab">ANALIZA</span><div class="bubble q">“¿Qué riesgos y plazos aparecen en estos documentos?”</div><span class="out">Riesgos y plazos, cada uno con su fuente.</span></div>
+      <div class="acard verify" data-anim><span class="lab">VERIFICA</span><div class="bubble">Comprueba que las citas existan antes de responder.</div><span class="out">Si una cita no consta en la página, no se muestra.</span></div>
+    </div>
+    <div class="note" data-anim><span class="tag">Límites</span><span>El agente no tiene acceso a internet, SQL ni al sistema de archivos. Trabaja sobre el contexto autorizado y devuelve una respuesta que el servidor puede verificar.</span></div>
+  </div>
+  <aside class="notes">Algunas preguntas necesitan varios pasos: resumir, comparar versiones o analizar riesgos. El agente planifica, consulta solo lo autorizado y, antes de mostrar nada, un verificador comprueba que cada cita exista en la página indicada. No tiene acceso a internet ni a la base de datos.</aside>
+</section>
+
+
+<!-- ======================= EQUIPO DE AGENTES ======================= -->
+<section data-name="Equipo de agentes" aria-label="Equipo de agentes">
+  <div class="kicker" data-anim><b>00</b><span class="rule"></span>Equipo de agentes</div>
+  <h2 data-anim>Siete agentes. <span class="c-cobalt">Cada uno con un trabajo.</span></h2>
+  <p class="sub" data-anim>Trabajan en segundo plano para que el repositorio esté ordenado, las respuestas sean fiables y los riesgos se vean a tiempo.</p>
+  <div class="team">
+    <div class="agent" data-anim><div class="id">AG-03<span class="kind">sin IA generativa</span></div><h3>Recuperador</h3><p>Encuentra los pasajes: búsqueda doble y reordenación experta.</p></div>
+    <div class="agent" data-anim><div class="id">AG-04<span class="kind ia">con IA</span></div><h3>Redactor</h3><p>Escribe la respuesta completa, solo con las fuentes autorizadas.</p></div>
+    <div class="agent star" data-anim><div class="id">AG-02<span class="kind">sin IA generativa</span></div><h3>Verificador</h3><p>Revisa cada respuesta: citas, permisos, página y texto. Si falla, no se muestra.</p></div>
+    <div class="agent" data-anim><div class="id">AG-01<span class="kind ia">con IA</span></div><h3>Catalogador</h3><p>Sugiere título, categoría y metadatos. Nada se guarda sin tu visto bueno.</p></div>
+    <div class="agent" data-anim><div class="id">AG-10<span class="kind">sin IA generativa</span></div><h3>Inspector</h3><p>Detecta duplicados, OCR pendiente, metadatos incompletos y la salud del índice.</p></div>
+    <div class="agent" data-anim><div class="id">AG-05<span class="kind">sin IA generativa</span></div><h3>Auditor</h3><p>Resume riesgos: accesos denegados, fallos de login, descargas y cambios.</p></div>
+    <div class="agent" data-anim><div class="id">AG-06<span class="kind">sin IA generativa</span></div><h3>Observador</h3><p>Mide la calidad del asistente: cobertura, confianza y latencia.</p></div>
+    <div class="agent" data-anim style="background:var(--lime);border-color:var(--lime)"><div class="id" style="color:var(--ink)">LÍMITES</div><h3>Sin acceso peligroso</h3><p style="color:var(--ink)">Los agentes con IA no navegan por internet, no ejecutan SQL ni tocan archivos.</p></div>
+  </div>
+  <div class="team-foot" data-anim><span class="big">5 de 7</span><p><strong>funcionan sin IA generativa:</strong> resultados reproducibles y sin coste de IA generativa por consulta. La IA generativa se usa solo donde aporta: redactar y sugerir.</p></div>
+  <aside class="notes">Detrás del asistente hay un equipo. El Recuperador busca, el Redactor escribe y el Verificador revisa cada respuesta antes de mostrarla. Otros cuatro cuidan el repositorio: catalogan, detectan duplicados o páginas sin texto, resumen riesgos de seguridad y miden la calidad. Cinco de los siete no usan IA generativa, así que no cuestan tokens y siempre dan el mismo resultado.</aside>
+</section>
+<!-- ======================= 08 · MCP ======================= -->
+<section data-name="MCP" aria-label="MCP">
+  <div class="mcp-wrap">
+    <div class="kicker" data-anim><b>08</b><span class="rule"></span>MCP</div>
+    <h2 data-anim>Otras herramientas. <span class="c-cobalt">Los mismos permisos.</span></h2>
+    <p class="sub" data-anim>MCP permite que OpenCode, Claude Desktop o Cursor consulten el repositorio desde fuera de la app, con el token de cada usuario y las mismas reglas de acceso.</p>
+    <div class="mcp">
+      <div class="clients">
+        <div class="client" data-anim><span class="ic">OC</span>OpenCode</div>
+        <div class="client" data-anim><span class="ic">CD</span>Claude Desktop</div>
+        <div class="client" data-anim><span class="ic">CU</span>Cursor</div>
+      </div>
+      <div class="track" data-anim aria-hidden="true">
+        <div class="wire"></div>
+        <div class="packet"></div><div class="packet p2"></div>
+        <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/></svg>MCP · token</div>
+      </div>
+      <div class="target" data-anim>
+        <h3>DocuSearch</h3>
+        <p>repositorio documental</p>
+        <div class="chips"><span class="chip">RBAC</span><span class="chip">auditoría</span></div>
+      </div>
+    </div>
+    <div class="adv3">
+      <div class="adv" data-anim><b>IDENTIDAD</b><p>Cada usuario usa su propio token.</p></div>
+      <div class="adv" data-anim><b>LÍMITES</b><p>Rate limit y herramientas de solo lectura.</p></div>
+      <div class="adv" data-anim><b>TRAZA</b><p>Cada consulta queda auditada.</p></div>
+    </div>
+  </div>
+  <aside class="notes">MCP es un estándar para que otras herramientas, como OpenCode, Claude Desktop o Cursor, consulten el repositorio. Cada persona usa su propio token, así que ve exactamente lo mismo que vería en la app. No se copian documentos: la herramienta pregunta, el servidor decide qué devuelve y registra la llamada.</aside>
+</section>
+
+
+<!-- ======================= MCP · HERRAMIENTAS Y GARANTÍAS ======================= -->
+<section data-name="MCP en detalle" aria-label="MCP en detalle">
+  <div class="kicker" data-anim><b>00</b><span class="rule"></span>MCP en detalle</div>
+  <h2 data-anim>Cuatro herramientas. <span class="c-cobalt">Cero riesgos de escritura.</span></h2>
+  <div class="mcp2">
+    <div>
+      <div class="tools">
+        <div class="tool" data-anim><code>list_documents</code><p>Lista los documentos que el usuario puede leer.<span>Metadatos, nunca el texto completo.</span></p></div>
+        <div class="tool" data-anim><code>search_documents</code><p>Busca y devuelve fragmentos con documento y página.<span>No usa el modelo generativo.</span></p></div>
+        <div class="tool" data-anim><code>get_document_page</code><p>Abre una página concreta de un documento autorizado.<span>Nada fuera del rol del usuario.</span></p></div>
+        <div class="tool" data-anim><code>rag_query</code><p>Responde una pregunta con sus fuentes citadas.<span>Respuesta extractiva, sin IA generativa.</span></p></div>
+      </div>
+      <div class="transports">
+        <div class="tp" data-anim><b>LOCAL · STDIO</b><p>Para OpenCode o Claude Desktop en el equipo; la identidad la fija el administrador.</p></div>
+        <div class="tp" data-anim><b>REMOTO · HTTP</b><p>Endpoint <code style="font-family:var(--f-mono)">/mcp</code> con token Bearer; desactivado hasta que se habilita.</p></div>
+      </div>
+    </div>
+    <div class="guar" data-anim>
+      <h3>Garantías del servidor</h3>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Solo lectura: sin herramientas de escritura, administración, SQL ni shell.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Un token por persona, guardado como huella SHA-256: nunca en claro.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Caducidad opcional (hasta 365 días) y revocación inmediata.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Registro del último uso de cada token.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Límite de 60 llamadas por minuto, configurable.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Cada llamada queda en la bitácora con resultado y duración.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Mismo rol, departamento y confidencialidad que en la app.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">MCP expone exactamente cuatro herramientas, todas de lectura: listar, buscar, abrir una página y preguntar. No hay ninguna forma de escribir, administrar o ejecutar comandos. Cada persona tiene su token, que el servidor guarda como huella, caduca y se revoca al instante. Y cada llamada queda en la bitácora, igual que si se hubiera hecho desde la app.</aside>
+</section>
+
+<!-- ======================= MCP · EJEMPLO EN EL EDITOR ======================= -->
+<section data-name="MCP en uso" aria-label="MCP en uso">
+  <div class="kicker" data-anim><b>00</b><span class="rule"></span>MCP en el día a día</div>
+  <h2 data-anim>Tu repositorio, <span class="c-cobalt">dentro de tu herramienta.</span></h2>
+  <div class="editor">
+    <div>
+      <div class="term" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>opencode · conectado a docusearch (MCP)</span></div>
+        <div class="body">
+          <div class="u">¿Qué tiempo de respuesta exige el contrato de servicios para incidentes críticos?</div>
+          <div class="call"><b>docusearch.rag_query</b> → fuentes autorizadas · <span class="ok">EXITOSO</span></div>
+          <div class="ans">«El tiempo máximo de respuesta para incidentes críticos será de <strong>cuatro horas hábiles</strong>. Para incidentes de prioridad media, el tiempo de respuesta será de un día hábil.»<br><span class="cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>CNT-2026 · p. 2</span></div>
+          <div class="call"><b>docusearch.get_document_page</b> CNT-2026 · página 2 · <span class="ok">EXITOSO</span></div>
+        </div>
+      </div>
+      <p class="illus" data-anim>Ejemplo ilustrativo: rag_query devuelve extractos literales; este es el texto real de la página 2 del contrato de demostración.</p>
+    </div>
+    <div class="usecases">
+      <div class="uc" data-anim><b>LEGAL Y CONTRATOS</b><p>Consultar cláusulas, plazos y penalizaciones mientras se redacta un documento.</p></div>
+      <div class="uc" data-anim><b>TECNOLOGÍA</b><p>Revisar acuerdos de servicio y políticas desde el editor de código o el chat de trabajo.</p></div>
+      <div class="uc" data-anim><b>AUDITORÍA Y CONTROL</b><p>Contrastar actas e informes con trazabilidad de cada consulta.</p></div>
+      <div class="note" data-anim><span class="tag">Sin copias</span><span>Los documentos no salen del repositorio: la herramienta pregunta y el servidor decide qué devuelve.</span></div>
+    </div>
+  </div>
+  <aside class="notes">Así se ve en la práctica: desde OpenCode, alguien pregunta por el contrato y la herramienta llama a DocuSearch, que responde con la cita y permite abrir la página. Sirve a legal mientras redacta, a tecnología mientras revisa un acuerdo de servicio y a auditoría para contrastar. Los documentos nunca se copian a la otra herramienta.</aside>
+</section>
+<!-- ======================= 09 · SEGURIDAD ======================= -->
+<section data-name="Seguridad" aria-label="Seguridad">
+  <div class="kicker" data-anim><b>09</b><span class="rule"></span>Seguridad</div>
+  <h2 data-anim>La IA responde. <span class="c-cobalt">El servidor controla.</span></h2>
+  <p class="sub" data-anim>La autenticación, los permisos y la auditoría están fuera del modelo. Cada usuario ve su repositorio y cada consulta deja rastro.</p>
+  <div class="sec">
+    <div class="shots-stack">
+      <figure class="browser-frame s1" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>bitácora de auditoría</span></div>
+        <img src="assets/audit-anon.png" alt="Captura real de la bitácora de auditoría con inicios de sesión TOTP y cargas de documentos; los nombres de usuario están difuminados.">
+      </figure>
+      <figure class="browser-frame s2" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>usuarios, roles y departamentos</span></div>
+        <img src="assets/admin-anon.png" alt="Captura real de la administración de usuarios y roles; nombres y correos difuminados.">
+      </figure>
+    </div>
+    <div class="msgs">
+      <div class="msg" data-anim><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><h3>Entra con TOTP</h3><p>Doble factor en cada inicio de sesión.</p></div></div>
+      <div class="msg" data-anim><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.6.6 2.6 2.2 3 5"/></svg></span><div><h3>Cada rol ve su repositorio</h3><p>El modelo solo recibe fuentes autorizadas.</p></div></div>
+      <div class="msg" data-anim><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Todo queda auditado</h3><p>Consultas y acciones sensibles dejan evidencia.</p></div></div>
+    </div>
+  </div>
+  <aside class="notes">La seguridad no depende del modelo. Se entra con doble factor, los permisos se aplican en el servidor según rol y departamento, y el modelo solo recibe lo que ese usuario puede leer. Todo queda en la bitácora, que se puede exportar como evidencia.</aside>
+</section>
+
+<!-- ======================= 10 · TODO EN UNA APP ======================= -->
+<section data-name="Una app" aria-label="Todo en una app">
+  <div class="kicker" data-anim><b>10</b><span class="rule"></span>Todo en una app</div>
+  <h2 data-anim>Todo el recorrido, <span class="c-cobalt">en una sola app.</span></h2>
+  <p class="sub" data-anim>Desde la carga hasta la consulta, el mismo lugar y los mismos permisos.</p>
+  <div class="gallery">
+    <div><figure class="browser-frame" data-anim><div class="bf-bar"><i></i><i></i><i></i><span>panel</span></div><img src="assets/dashboard.png" alt="Captura real del panel ejecutivo con métricas del repositorio."></figure><div class="shot-cap" data-anim>panel</div></div>
+    <div><figure class="browser-frame" data-anim><div class="bf-bar"><i></i><i></i><i></i><span>documentos</span></div><img src="assets/documents-anon.png" alt="Captura real del repositorio de documentos con código, autor, departamento y confidencialidad."></figure><div class="shot-cap" data-anim>documentos</div></div>
+    <div><figure class="browser-frame" data-anim><div class="bf-bar"><i></i><i></i><i></i><span>visor</span></div><img src="assets/viewer.png" alt="Captura real del visor de documento con el texto de la página y el resumen extractivo."></figure><div class="shot-cap" data-anim>visor de página</div></div>
+    <div><figure class="browser-frame" data-anim><div class="bf-bar"><i></i><i></i><i></i><span>carga de PDFs</span></div><img src="assets/upload-anon.png" alt="Captura real del formulario de carga de PDFs individual y en lote."></figure><div class="shot-cap" data-anim>carga de PDFs</div></div>
+  </div>
+  <div class="three">
+    <div data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Un mismo repositorio</div>
+    <div data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Una misma identidad</div>
+    <div data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Una misma evidencia</div>
+  </div>
+  <aside class="notes">Todo el recorrido vive en la misma aplicación: el panel, el repositorio, el visor de páginas y la carga de PDFs. Un único lugar, una única identidad y una única bitácora, sin saltar entre herramientas.</aside>
+</section>
+
+
+<!-- ======================= POR QUÉ DOCUSEARCH ======================= -->
+<section data-name="Por qué DocuSearch" aria-label="Por qué DocuSearch">
+  <div class="kicker" data-anim><b>00</b><span class="rule"></span>Por qué DocuSearch</div>
+  <h2 data-anim>Lo mejor de un buscador y de la IA, <span class="c-cobalt">sin sus riesgos.</span></h2>
+  <table class="cmp" data-anim>
+    <thead><tr><th>Lo que necesitas</th><th>Buscador de archivos</th><th>Chat de IA genérico</th><th class="us">DocuSearch AI</th></tr></thead>
+    <tbody>
+      <tr><td>Respuesta directa en lenguaje natural</td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+      <tr><td>Documento y página de cada dato</td><td class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg><span class="lbl">solo el archivo</span></td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg><span class="lbl">verificada</span></td></tr>
+      <tr><td>Usa solo tus documentos</td><td class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+      <tr><td>Respeta rol, departamento y confidencialidad</td><td class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg><span class="lbl">según carpeta</span></td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg><span class="lbl">en servidor</span></td></tr>
+      <tr><td>Bitácora de cada consulta</td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></td></tr>
+      <tr><td>Funciona aunque la IA no esté disponible</td><td class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg></td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg><span class="lbl">modo extractivo</span></td></tr>
+      <tr><td>Se conecta a otras herramientas con los mismos permisos</td><td class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6 6 18"/></svg></td><td class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg><span class="lbl">sin permisos</span></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg><span class="lbl">MCP</span></td></tr>
+      <tr><td>Coste de IA con límite</td><td>—</td><td class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/></svg><span class="lbl">por usuario</span></td><td class="us yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg><span class="lbl">presupuesto mensual</span></td></tr>
+    </tbody>
+  </table>
+  <aside class="notes">Esta es la propuesta de valor en una tabla. Un buscador encuentra archivos, pero no responde. Un chat de IA genérico responde, pero no sabe de tus documentos, no respeta permisos ni deja rastro. DocuSearch combina lo mejor de ambos: respuesta directa, con documento y página verificados, permisos en servidor, bitácora y coste controlado.</aside>
+</section>
+<!-- ======================= 11 · RESULTADOS ======================= -->
+<section data-name="Resultados" aria-label="Resultados" data-chart>
+  <div class="kicker" data-anim><b>11</b><span class="rule"></span>Resultados</div>
+  <h2 data-anim>Menos carpetas. <span class="c-cobalt">Más conversaciones.</span></h2>
+  <div class="results">
+    <div>
+      <div class="stats">
+        <div class="stat" data-anim><div class="v" data-count="13">13</div><div class="l">documentos en el repositorio</div></div>
+        <div class="stat" data-anim><div class="v" data-count="99">99</div><div class="l">páginas preparadas</div></div>
+        <div class="stat" data-anim><div class="v" data-count="193">193</div><div class="l">fragmentos recuperables</div></div>
+        <div class="stat" data-anim><div class="v" data-count="4">4</div><div class="l">herramientas MCP</div></div>
+      </div>
+      <ul class="checks">
+        <li data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Respuesta con documento y página</li>
+        <li data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Preguntas naturales</li>
+        <li data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Permisos fuera del modelo</li>
+        <li data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Agentes y MCP</li>
+        <li data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Modo extractivo sin IA</li>
+        <li data-anim><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Auditoría completa</li>
+      </ul>
+    </div>
+    <div class="chart-card" data-anim>
+      <h3>Comprobaciones automáticas correctas</h3>
+      <p class="cap">Pruebas que pasan en cada suite del proyecto.</p>
+      <div class="chart-box"><canvas id="chart" role="img" aria-label="Gráfico de barras: suite Base 80 pruebas correctas, suite RAG 128, suite Auth 86."></canvas></div>
+      <p class="src">Datos reales de la suite local · 28/11/2026</p>
+    </div>
+  </div>
+  <aside class="notes">Estas cifras son del entorno de demostración, no estimaciones: 13 documentos, 99 páginas y 193 fragmentos que el sistema puede recuperar, más cuatro herramientas MCP. A la derecha, las comprobaciones automáticas que pasan en cada suite. No presentamos ahorros ni porcentajes que no hayamos medido.</aside>
+</section>
+
+<!-- ======================= 12 · DEMO Y CIERRE ======================= -->
+<section data-name="Demo" aria-label="Demo y cierre">
+  <div class="kicker" data-anim><b>12</b><span class="rule"></span>Demo y cierre</div>
+  <h2 data-anim>Pregunta. <span class="c-cobalt">Cita.</span> Decide.</h2>
+  <div class="demo">
+    <ol class="dsteps">
+      <li data-anim><span class="k">01</span>Muestra el repositorio.</li>
+      <li data-anim><span class="k">02</span>Haz una pregunta.</li>
+      <li data-anim><span class="k">03</span>Señala la cita.</li>
+      <li data-anim><span class="k">04</span>Abre la fuente.</li>
+      <li data-anim><span class="k">05</span>Conecta una herramienta MCP.</li>
+    </ol>
+    <div>
+      <figure class="browser-frame" data-anim>
+        <div class="bf-bar"><i></i><i></i><i></i><span>visor · contrato de servicios 2026 · página 2</span></div>
+        <img src="assets/viewer.png" alt="Captura real del visor abierto en la página 2 del contrato de servicios, con el nivel de servicio del 99,99 %.">
+      </figure>
+      <div class="shot-cap" data-anim>de la respuesta a la página exacta</div>
+    </div>
+  </div>
+  <div class="closing" data-anim><span class="big">Del archivo a la respuesta.</span><span class="pill">Preguntas al final</span></div>
+  <aside class="notes">Para la demo seguimos cinco pasos: mostrar el repositorio, hacer una pregunta, señalar la cita, abrir la fuente en la página exacta y, por último, conectar una herramienta por MCP. La idea que queremos que se lleven: del archivo a la respuesta, siempre con fuente.</aside>
+</section>
+
+<!-- ======================= DESPEDIDA ======================= -->
+<section class="is-cobalt" data-background-color="#2447f0" data-name="Gracias" aria-label="Despedida" data-farewell>
+  <div class="bye">
+    <div>
+      <div class="kicker" data-anim><b>Fin</b><span class="rule"></span>DocuSearch AI</div>
+      <h1 data-anim>Gracias<span>.</span></h1>
+      <p class="sub" data-anim>Del archivo a la respuesta: pregunta en lenguaje natural y comprueba cada respuesta en su documento y su página.</p>
+      <div class="row" data-anim><span class="pill-l">¿Preguntas?</span><span class="pill-o">repositorio + conversación</span></div>
+      <div class="meta" data-anim><span><b>Equipo DocuSearch AI</b></span><span>.NET 10 · Blazor · RAG · MCP</span></div>
+    </div>
+    <div class="convo">
+      <div class="bubble q float" data-anim><small>Tú</small>¿Y dónde lo compruebo?</div>
+      <div class="bubble a float d2" data-anim><small>DocuSearch</small>En la fuente: cada respuesta lleva su documento y su página.<br><span class="cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>CNT-2026 · p. 2</span></div>
+      <span class="sig" data-anim>Pregunta · Cita · Decide</span>
+    </div>
+  </div>
+  <aside class="notes">Gracias por su atención. Resumimos en una frase: DocuSearch convierte un repositorio de documentos en respuestas comprobables, con permisos y auditoría en el servidor. Abrimos el turno de preguntas.</aside>
+</section>
+
+</div>
+</div>
+
+<!-- Interfaz -->
+<div class="ui-footer" aria-live="polite"><span class="brand-l">DocuSearch AI · Repositorio + preguntas</span><span class="count" id="count">01</span></div>
+<nav class="ui-rail" aria-label="Controles de la presentación">
+  <button type="button" id="b-prev" title="Anterior (←)" aria-label="Diapositiva anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button type="button" id="b-next" title="Siguiente (→)" aria-label="Diapositiva siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" id="b-full" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button type="button" id="b-notes" class="opt" title="Notas del ponente (S)" aria-label="Abrir notas del ponente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
+  <button type="button" id="b-pdf" class="opt" title="Exportar a PDF" aria-label="Abrir la versión para imprimir en PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg></button>
+  <button type="button" id="b-help" title="Ayuda (?)" aria-label="Ayuda y atajos de teclado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9M12 17.2v.1"/></svg></button>
+</nav>
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="help-t">
+  <div class="box">
+    <h2 id="help-t">Atajos</h2>
+    <dl>
+      <dt><kbd>→</kbd> <kbd>Espacio</kbd></dt><dd>Siguiente diapositiva</dd>
+      <dt><kbd>←</kbd></dt><dd>Diapositiva anterior</dd>
+      <dt>Clic · deslizar</dt><dd>Avanzar (en táctil, deslizar)</dd>
+      <dt><kbd>F</kbd></dt><dd>Pantalla completa</dd>
+      <dt><kbd>S</kbd></dt><dd>Notas del ponente</dd>
+      <dt><kbd>?</kbd></dt><dd>Esta ayuda</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cerrar la ayuda · vista general</dd>
+      <dt>PDF</dt><dd>Botón de impresora: imprimir en horizontal, con gráficos de fondo</dd>
+    </dl>
+    <button type="button" class="close" id="help-close">Entendido</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var printMode = /print-pdf/i.test(window.location.search);
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var animate = !printMode && !reduced && typeof gsap !== "undefined";
+  var sections = document.querySelectorAll(".reveal .slides > section");
+  var NUMBERED = 0;
+  sections.forEach(function (s) {
+    if (s.hasAttribute("data-farewell")) return;
+    NUMBERED++;
+    var b = s.querySelector(".kicker b");
+    if (b) b.textContent = String(NUMBERED).padStart(2, "0");
+  });
+  var ns = document.getElementById("nslides");
+  if (ns) ns.textContent = NUMBERED + " diapositivas";
+  var help = document.getElementById("help");
+
+  function toggleHelp(force) {
+    var open = typeof force === "boolean" ? force : !help.classList.contains("open");
+    help.classList.toggle("open", open);
+    if (open) document.getElementById("help-close").focus();
+  }
+
+  Reveal.initialize({
+    width: 1280, height: 720, margin: 0.04, minScale: 0.1, maxScale: 2.5,
+    center: false, hash: true, controls: false, progress: false, slideNumber: false,
+    transition: "slide", backgroundTransition: "fade", touch: true, help: false, scrollActivationWidth: null,
+    pdfSeparateFragments: false,
+    plugins: typeof RevealNotes !== "undefined" ? [RevealNotes] : [],
+    keyboard: {
+      191: function () { toggleHelp(); },
+      27: function () { if (help.classList.contains("open")) toggleHelp(false); else Reveal.toggleOverview(); }
+    }
+  }).then(function () {
+    onSlide(Reveal.getCurrentSlide());
+    if (printMode) buildChart(false);
+  });
+
+  /* ---- Barra de progreso, contador y tema de la interfaz ---- */
+  function updateUi(slide) {
+    var index = Reveal.getIndices(slide).h;
+    var total = Reveal.getTotalSlides();
+    document.getElementById("progress").style.width = (total > 1 ? (index / (total - 1)) * 100 : 100) + "%";
+    var count = document.getElementById("count");
+    count.textContent = index < NUMBERED ? String(index + 1).padStart(2, "0") + " / " + NUMBERED : "Fin";
+    document.body.classList.toggle("on-dark", slide.classList.contains("is-dark"));
+    document.body.classList.toggle("on-cobalt", slide.classList.contains("is-cobalt"));
+  }
+
+  /* ---- Animaciones de entrada ---- */
+  var typeTimer = null;
+  function typewriter(slide) {
+    var el = slide.querySelector("#tw");
+    var caret = slide.querySelector("#caret");
+    if (!el) return;
+    var text = el.getAttribute("data-text");
+    clearInterval(typeTimer);
+    if (!animate) { el.textContent = text; caret.classList.add("done"); return; }
+    el.textContent = "";
+    caret.classList.remove("done");
+    var i = 0;
+    setTimeout(function () {
+      typeTimer = setInterval(function () {
+        i++;
+        el.textContent = text.slice(0, i);
+        if (i >= text.length) { clearInterval(typeTimer); setTimeout(function () { caret.classList.add("done"); }, 600); }
+      }, 36);
+    }, 450);
+  }
+
+  function counters(slide) {
+    slide.querySelectorAll("[data-count]").forEach(function (el) {
+      var target = +el.getAttribute("data-count");
+      if (!animate) { el.textContent = target; return; }
+      var state = { v: 0 };
+      gsap.to(state, { v: target, duration: 1.2, delay: 0.25, ease: "power2.out", onUpdate: function () { el.textContent = Math.round(state.v); } });
+    });
+  }
+
+  function enter(slide) {
+    if (!animate) return;
+    var items = slide.querySelectorAll("[data-anim]");
+    if (!items.length) return;
+    gsap.killTweensOf(items);
+    gsap.fromTo(items, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out", stagger: 0.045, overwrite: true, clearProps: "transform" });
+    var frames = slide.querySelectorAll(".browser-frame");
+    var fills = slide.querySelectorAll(".fl");
+    if (fills.length) gsap.fromTo(fills, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power3.out", delay: 0.35, stagger: 0.08, clearProps: "transform" });
+    if (frames.length) gsap.fromTo(frames, { clipPath: "inset(0 0 100% 0 round 14px)" }, { clipPath: "inset(0 0 0% 0 round 14px)", duration: 0.9, ease: "power3.out", delay: 0.15, stagger: 0.08, clearProps: "clipPath" });
+  }
+
+  var chart = null;
+  function buildChart(withAnimation) {
+    if (chart || typeof Chart === "undefined") return;
+    var css = getComputedStyle(document.documentElement);
+    var valuePlugin = {
+      id: "values",
+      afterDatasetsDraw: function (c) {
+        var ctx = c.ctx; ctx.save();
+        ctx.font = "600 15px 'DM Mono', monospace"; ctx.fillStyle = "#11151d"; ctx.textAlign = "center";
+        c.getDatasetMeta(0).data.forEach(function (bar, i) {
+          ctx.fillText(c.data.datasets[0].data[i], bar.x, bar.y - 9);
+        });
+        ctx.restore();
+      }
+    };
+    chart = new Chart(document.getElementById("chart"), {
+      type: "bar",
+      data: {
+        labels: ["Base", "RAG", "Auth"],
+        datasets: [{
+          label: "Pruebas correctas",
+          data: [80, 128, 86],
+          backgroundColor: [css.getPropertyValue("--cobalt").trim(), css.getPropertyValue("--lime").trim(), css.getPropertyValue("--mint").trim()],
+          borderColor: "#11151d", borderWidth: [0, 1.5, 0], borderRadius: 8, maxBarThickness: 92
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: withAnimation ? { duration: 1100, easing: "easeOutQuart" } : false,
+        layout: { padding: { top: 26 } },
+        plugins: { legend: { display: false }, tooltip: { enabled: true } },
+        scales: {
+          y: { beginAtZero: true, max: 140, ticks: { stepSize: 20, font: { family: "DM Mono", size: 11 }, color: "#626a76" }, grid: { color: "#ebe8e0" }, border: { display: false } },
+          x: { ticks: { font: { family: "IBM Plex Sans", size: 14, weight: "600" }, color: "#11151d" }, grid: { display: false } }
+        }
+      },
+      plugins: [valuePlugin]
+    });
+  }
+
+  function onSlide(slide) {
+    if (!slide) return;
+    updateUi(slide);
+    if (printMode) return;
+    enter(slide);
+    counters(slide);
+    if (slide.hasAttribute("data-typewriter")) typewriter(slide); else clearInterval(typeTimer);
+    if (slide.hasAttribute("data-chart")) setTimeout(function () { buildChart(animate); }, animate ? 350 : 0);
+  }
+  Reveal.on("slidechanged", function (event) { onSlide(event.currentSlide); });
+
+  /* ---- Botones ---- */
+  document.getElementById("b-prev").addEventListener("click", function () { Reveal.prev(); });
+  document.getElementById("b-next").addEventListener("click", function () { Reveal.next(); });
+  document.getElementById("b-full").addEventListener("click", function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {});
+  });
+  document.getElementById("b-notes").addEventListener("click", function () {
+    var notes = Reveal.getPlugin && Reveal.getPlugin("notes");
+    if (notes) notes.open();
+  });
+  document.getElementById("b-pdf").addEventListener("click", function () {
+    window.open(window.location.pathname + "?print-pdf", "_blank");
+  });
+  document.getElementById("b-help").addEventListener("click", function () { toggleHelp(); });
+  document.getElementById("help-close").addEventListener("click", function () { toggleHelp(false); });
+  help.addEventListener("click", function (e) { if (e.target === help) toggleHelp(false); });
+
+  /* ---- Clic sobre la diapositiva = avanzar (salvo controles, capturas y paneles) ---- */
+  document.querySelector(".reveal .slides").addEventListener("click", function (e) {
+    if (printMode || Reveal.isOverview()) return;
+    if (e.target.closest("button, a, .browser-frame, .chart-card, .qbox, code, canvas, .note")) return;
+    Reveal.next();
+  });
+
+  if (printMode) document.querySelectorAll(".caret").forEach(function (c) { c.classList.add("done"); });
+})();
+</script>
+</body>
+</html>

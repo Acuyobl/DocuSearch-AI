@@ -92,7 +92,7 @@
     {
         <div class="metrics rag-metrics">
             <div class="metric"><span>Expedientes indexados</span><strong>@ragReport.IndexedDocuments / @ragReport.IndexableDocuments</strong><small>con texto · @ragReport.TotalDocuments revisados</small></div>
-            <div class="metric"><span>Cobertura por páginas</span><strong>@ragReport.PageCoverage.ToString("P0")</strong><small>@ragReport.CoveredPages de @ragReport.TextPages páginas con texto</small></div>
+            <div class="metric"><span>Cobertura por páginas</span><strong>@(ragReport.TextPages == 0 ? "—" : ragReport.PageCoverage.ToString("P0"))</strong><small>@ragReport.CoveredPages de @ragReport.TextPages páginas con texto</small></div>
             <div class="metric"><span>Fragmentos</span><strong>@ragReport.TotalChunks.ToString("N0")</strong><small>modelo @ragReport.ExpectedModel · @ragReport.ExpectedDimensions dims</small></div>
             <div class="metric"><span>Por reindexar</span><strong>@ragReport.ReindexDocumentIds.Count</strong><small>@ragReport.Findings.Count hallazgos</small></div>
         </div>

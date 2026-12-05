@@ -1,5 +1,6 @@
 @inject WorkspaceState State
 @inject DocumentService Service
+@inject DocumentQualityService Inspector
 <div class="module-page">
     <ModuleHeading Banner="true" Icon="pipeline" Badge="Motor de Ingesta Documental Local" Title="Pipeline de Procesamiento Documental" Description="Monitor de validación, extracción de texto, resúmenes y almacenamiento de expedientes.">
         <div class="system-status"><span class="status-dot"></span><div><strong>Procesamiento local</strong><small>PdfPig · SQL Server</small></div></div>
@@ -11,7 +12,45 @@
                 <article class="pipeline-stage"><span>FASE @step.Number</span><h3><AppIcon Name="@step.Icon" />@step.Title</h3><p>@step.Description</p></article>
             }
         </div>
-        <small>Los escaneos sin capa de texto se marcan «Requiere OCR». No se simula OCR de imágenes. Las páginas con texto generan embeddings locales para la búsqueda híbrida.</small>
+        <small>Los escaneos sin capa de texto se marcan «Requiere OCR». No se simula OCR de imágenes. Las páginas con texto generan fragmentos y embeddings para la búsqueda híbrida; su cobertura se muestra en la fase 06.</small>
+    </section>
+    <section class="panel" aria-labelledby="pipeline-rag-title">
+        <div class="section-heading">
+            <h2 id="pipeline-rag-title"><AppIcon Name="search" />Integración RAG</h2>
+            <span class="badge @(ragReport is { ReindexDocumentIds.Count: 0 } ? "success" : "warning")">
+                @(ragReport is null ? "Calculando" : ragReport.ReindexDocumentIds.Count == 0 ? "Índice al día" : "Reindexar")
+            </span>
+        </div>
+        <p>La fase 06 convierte las páginas con texto en fragmentos indexados y vectores de embeddings. El informe comprueba cobertura, modelo y desfase del índice sin leer el contenido de los fragmentos.</p>
+        @if (ragError is not null)
+        {
+            <div class="alert error" role="alert">@ragError</div>
+        }
+        @if (ragReport is not null)
+        {
+            <div class="metrics rag-metrics">
+                <div class="metric"><span>Expedientes indexados</span><strong>@ragReport.IndexedDocuments / @ragReport.IndexableDocuments</strong><small>con texto · @ragReport.TotalDocuments revisados</small></div>
+                <div class="metric"><span>Cobertura por páginas</span><strong>@(ragReport.TextPages == 0 ? "—" : ragReport.PageCoverage.ToString("P0"))</strong><small>@ragReport.CoveredPages de @ragReport.TextPages páginas con texto</small></div>
+                <div class="metric"><span>Fragmentos</span><strong>@ragReport.TotalChunks.ToString("N0")</strong><small>modelo @ragReport.ExpectedModel · @ragReport.ExpectedDimensions dims</small></div>
+                <div class="metric"><span>Por reindexar</span><strong>@ragReport.ReindexDocumentIds.Count</strong><small>@ragReport.Findings.Count hallazgos</small></div>
+            </div>
+            <div class="alert @(ragReport.ReindexDocumentIds.Count == 0 ? "success" : "warning")" role="status">@ragReport.Recommendation</div>
+            <div class="filters">
+                <span class="badge @(Inspector.PineconeConfigured ? "success" : "")"><AppIcon Name="storage" />@(Inspector.PineconeConfigured ? "Pinecone configurado" : "Pinecone no configurado")</span>
+                @if (Inspector.PineconeConfigured)
+                {
+                    <button class="button" disabled="@ragBusy" @onclick="CheckPineconeAsync"><AppIcon Name="refresh" />Comprobar Pinecone</button>
+                }
+                @if (pinecone is not null)
+                {
+                    <small>@pinecone.Message</small>
+                }
+            </div>
+        }
+        @if (ragReport is null && ragError is null)
+        {
+            <p class="empty" role="status">Calculando cobertura del índice RAG…</p>
+        }
     </section>
     <section class="panel"><div class="section-heading"><h2>Ingesta &amp; Procesamiento Registrado</h2><span class="badge">@State.Data!.Documents.Count expedientes</span></div>
         <div class="table-scroll"><table class="module-table"><thead><tr><th>Código</th><th>Documento</th><th>Páginas</th><th>Estado de extracción</th><th>Integridad SHA-256</th><th>Reprocesar</th></tr></thead><tbody>
@@ -30,7 +69,36 @@
         ("02", "document", "Extracción de Texto", "Lectura de la capa de texto por página mediante PdfPig."),
         ("03", "agent", "Resumen & Entidades", "Resúmenes extractivos y detección de entidades por reglas."),
         ("04", "lock", "Integridad SHA-256", "Firma del contenido original para verificar su integridad."),
-        ("05", "storage", "Persistencia SQL Server", "PDF, metadatos y auditoría bajo una transacción.")
+        ("05", "storage", "Persistencia SQL Server", "PDF, metadatos y auditoría bajo una transacción."),
+        ("06", "search", "Indexación RAG", "Fragmentos, embeddings y cobertura del índice para búsqueda híbrida.")
     ];
+    private RagIndexReport? ragReport;
+    private RagPineconeDrift? pinecone;
+    private bool ragBusy;
+    private string? ragError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRagAsync();
+        if (Inspector.PineconeConfigured) await CheckPineconeAsync();
+    }
+
+    private async Task LoadRagAsync()
+    {
+        ragBusy = true;
+        try { ragReport = await Inspector.InspectRagIndexAsync(); ragError = null; }
+        catch (Exception ex) { ragError = $"No se pudo calcular el índice RAG: {ex.Message}"; }
+        finally { ragBusy = false; }
+    }
+
+    private async Task CheckPineconeAsync()
+    {
+        if (ragBusy) return;
+        ragBusy = true;
+        try { pinecone = await Inspector.CheckPineconeAsync(); }
+        catch (Exception ex) { ragError = $"No se pudo comprobar Pinecone: {ex.Message}"; }
+        finally { ragBusy = false; }
+    }
+
     private Task Reprocess(string id) => State.RunAsync(async () => { await Service.ReprocessAsync(id); await State.RefreshAsync(); }, "PDF reprocesado. Revisa el estado de las páginas sin texto.");
 }

@@ -1153,3 +1153,39 @@ nav a.has-agent:hover .agent-mark, nav a.has-agent.active .agent-mark { backgrou
 .clear-chat-label { display: none; }
 .web-main .assistant-actions > .clear-chat-button { display: inline-flex; width: auto; min-height: 30px; padding: 0 10px; gap: 6px; }
 .web-main .clear-chat-label { display: inline; font-size: 11px; font-weight: 600; }
+/* Dashboard: las tarjetas de agentes deben envolver texto y no heredar el nowrap del modal. */
+.agents-panel .agent-card {
+    min-width: 0;
+    overflow: hidden;
+}
+.agents-panel .agent-card-head {
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 5px;
+}
+.agents-panel .agent-card-head code {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.agents-panel .agent-kind {
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.agents-panel .agent-card strong,
+.agents-panel .agent-card small,
+.agents-panel .agent-card-foot {
+    min-width: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
+.agents-panel .agent-card small {
+    line-height: 1.45;
+}
+.agents-panel .agent-card-foot {
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+/* Título del dashboard: evita que el line box recorte descendentes (coma de «Hola,»). */
+.dashboard-hero h1 { line-height: 1.3; overflow: visible; }
