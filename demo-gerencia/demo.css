@@ -740,3 +740,26 @@ h3 { font-size: 16px; line-height: 1.2; }
   }
   .scene.is-active { animation: none; }
 }
+.subtitle {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 18px;
+  width: min(760px, calc(100% - 48px));
+  padding: 11px 15px;
+  background: color-mix(in srgb, var(--ink-deep) 90%, transparent);
+  border: 1px solid var(--line);
+  color: var(--paper-2);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.subtitle.is-visible { opacity: 1; }
+@media (max-width: 800px) {
+  .subtitle { bottom: 10px; width: calc(100% - 30px); font-size: 10.5px; padding: 8px 10px; }
+}
+.audio-btn[aria-pressed="true"] { color: var(--coral); border-color: var(--coral); }

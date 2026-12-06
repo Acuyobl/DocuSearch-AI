@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Demo ejecutivo de DocuSearch AI: agentes, búsqueda con fuentes y control documental.">
   <title>DocuSearch AI — Demo para gerencia</title>
-  <link rel="stylesheet" href="demo.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b2426%27/%3E%3Cpath d=%27M10 7h9l5 5v13H10zM19 7v6h6M13 17h9M13 21h7%27 fill=%27none%27 stroke=%27%23ef6a4d%27 stroke-width=%272%27/%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip-link" href="#stage">Ir al contenido del demo</a>
@@ -20,6 +20,8 @@
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 17V9M12 17V5M17 17v-6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-agent" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3V1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   </svg>
 
@@ -65,7 +67,7 @@
                 <p class="lede">DocuSearch AI encuentra, lee y explica la información de tus expedientes. <strong>Con fuentes, permisos y control.</strong></p>
                 <div class="hero-actions">
                   <button class="start-btn" type="button" data-action="start">Comenzar recorrido <svg><use href="#i-search"></use></svg></button>
-                  <span class="hero-note">Sin sonido · <b>avanza sola</b></span>
+                  <span class="hero-note">Con narración · <b>avanza sola</b></span>
                 </div>
               </div>
               <div class="hero-art" aria-hidden="true">
@@ -274,6 +276,7 @@
               <p class="closing-note">Demo preparado con la aplicación real · <b>DocuSearch AI</b></p>
             </div>
           </section>
+          <div class="subtitle" id="subtitle" aria-live="polite"></div>
         </main>
       </div>
     </div>
@@ -285,7 +288,8 @@
         <div class="scene-progress" role="progressbar" aria-label="Progreso del demo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
         <div class="scene-meta"><span><strong id="current-label">Inicio</strong> · <span id="current-index">00 / 08</span></span><span id="next-label">Pulsa comenzar</span></div>
       </div>
-      <span class="soundless">demo sin audio</span>
+      <button class="nav-btn audio-btn" type="button" data-action="mute" aria-label="Silenciar narración" aria-pressed="false" title="Silenciar narración"><svg><use href="#i-sound"></use></svg></button>
+      <button class="nav-btn" type="button" data-action="replay" aria-label="Repetir narración de la escena" title="Repetir narración"><svg><use href="#i-replay"></use></svg></button>
       <button class="next-btn" type="button" data-action="next">Siguiente <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
       <button class="nav-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     </footer>

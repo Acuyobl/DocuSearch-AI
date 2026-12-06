@@ -37,6 +37,18 @@ También se puede abrir directamente `index.html`; las capturas usan rutas relat
 
 La última escena incluye el enlace al buscador web real de la aplicación.
 
+## Narración
+
+El demo incluye voz neural pregrabada en español de Costa Rica y subtítulos:
+
+```text
+assets/audio/00-inicio.mp3 ... 08-cierre.mp3
+```
+
+La narración comienza al pulsar **Comenzar recorrido**. Los controles permiten reproducir, pausar, repetir la escena, silenciar y seguir los subtítulos visuales.
+
+La voz se genera con Microsoft Edge TTS (`es-CR-MariaNeural`) y queda almacenada localmente; no necesita conexión durante la presentación.
+
 ## Recursos
 
 Las imágenes están en `assets/` y provienen de la aplicación real:
