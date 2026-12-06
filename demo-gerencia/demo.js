@@ -194,7 +194,6 @@
   }
 
   function play() {
-    if (index === scenes.length - 1) show(0, { started: true });
     if (playing) return;
     started = true;
     playing = true;
@@ -221,8 +220,12 @@
   }
 
   function toggle() {
-    if (playing) pause();
-    else play();
+    if (playing) {
+      pause();
+      return;
+    }
+    if (index === scenes.length - 1) show(0, { started: true });
+    play();
   }
 
   function replay() {
