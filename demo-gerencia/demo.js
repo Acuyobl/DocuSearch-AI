@@ -16,15 +16,17 @@
   const durations = scenes.map((scene) => Number(scene.dataset.duration) || 11000);
 
   const narration = [
-    "Bienvenidos a DocuSearch AI. Un recorrido breve para ver cómo la información de la empresa se convierte en respuestas claras, con fuentes y control.",
+    "Bienvenidos. Este recorrido muestra cómo la información de la empresa se convierte en respuestas claras, con fuentes y control.",
     "Cada día, la empresa genera contratos, informes, políticas y actas. La información existe, pero encontrarla depende de las carpetas, del correo y de la memoria de las personas.",
-    "DocuSearch AI cambia la pregunta. La empresa escribe lo que necesita saber y el sistema busca en los expedientes autorizados. Una respuesta clara, con la fuente exacta, en segundos.",
+    "La solución cambia la pregunta. La empresa escribe lo que necesita saber y el sistema busca en los expedientes autorizados. Una respuesta clara, con la fuente exacta, en segundos.",
     "Primero entiende la pregunta. Después recupera los fragmentos relevantes, los ordena y redacta una respuesta. Finalmente, las reglas de la empresa verifican cada cita antes de mostrarla.",
     "El trabajo lo hace un equipo de siete agentes. El Recuperador encuentra la evidencia. El Redactor la convierte en una explicación. El Verificador controla las fuentes. Los demás agentes cuidan la carga, la calidad, la auditoría y la operación.",
     "La confianza no se pide: se demuestra. Cada afirmación importante llega con su documento y su página. Y si no hay información suficiente, el sistema lo dice en lugar de inventar.",
+    "Antes, responder una pregunta podía significar revisar carpetas, correos y versiones distintas. Ahora la empresa hace una pregunta y recibe una respuesta con la fuente exacta, sin salir de un mismo lugar.",
     "Todo esto se apoya en herramientas que ya están funcionando: carga de PDF, búsqueda híbrida, agentes, conectores, permisos, auditoría, control del coste de IA y calidad del índice.",
-    "La comodidad no puede costar control. DocuSearch aplica permisos por rol, registra la actividad y permite que las acciones sensibles requieran una segunda aprobación.",
-    "El resultado es simple: menos tiempo buscando, más tiempo decidiendo. DocuSearch AI pone la memoria documental al servicio de la empresa."
+    "La adopción puede ser gradual. Primero se cargan los expedientes clave. Después se prueba con un área y se ajustan permisos. Finalmente, la solución se amplía al resto de la empresa.",
+    "La comodidad no puede costar control. La solución aplica permisos por rol, registra la actividad y permite que las acciones sensibles requieran una segunda aprobación.",
+    "El resultado es simple: menos tiempo buscando, más tiempo decidiendo. La solución pone la memoria documental de la empresa al servicio de las personas que deciden."
   ];
   const audioFiles = [
     "assets/audio/00-inicio.mp3",
@@ -33,9 +35,11 @@
     "assets/audio/03-como-responde.mp3",
     "assets/audio/04-agentes.mp3",
     "assets/audio/05-fuentes.mp3",
-    "assets/audio/06-herramientas.mp3",
-    "assets/audio/07-control.mp3",
-    "assets/audio/08-cierre.mp3"
+    "assets/audio/06-dia-a-dia.mp3",
+    "assets/audio/07-herramientas.mp3",
+    "assets/audio/08-implantacion.mp3",
+    "assets/audio/09-control.mp3",
+    "assets/audio/10-cierre.mp3"
   ];
 
   const audio = new Audio();

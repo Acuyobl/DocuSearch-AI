@@ -799,3 +799,33 @@ h3 { font-size: 16px; line-height: 1.2; }
   .controls .next-btn { min-height: 32px; padding: 0 8px; font-size: 10px; }
   .scene-meta { margin-top: 5px; font-size: 8.5px; }
 }
+.daychange { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 54px; align-items: center; }
+.day-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.day-column { position: relative; min-height: 260px; padding: 22px 19px; border: 1px solid var(--line); background: rgba(243, 236, 223, 0.035); }
+.day-column::before { content: ""; position: absolute; left: 19px; top: 0; width: 30px; height: 2px; background: var(--muted-dark); }
+.day-column.after { border-color: rgba(158, 228, 198, 0.42); background: rgba(158, 228, 198, 0.06); }
+.day-column.after::before { background: var(--mint); }
+.day-column > span { display: block; margin: 10px 0 17px; color: var(--muted); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+.day-column.after > span { color: var(--mint); }
+.day-column ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.day-column li { position: relative; padding-left: 14px; color: var(--paper-2); font-size: 12px; line-height: 1.4; }
+.day-column li::before { content: ""; position: absolute; left: 0; top: .48em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted-dark); }
+.day-column.after li::before { background: var(--mint); }
+.day-column small { display: block; margin-top: 22px; color: var(--muted-dark); font-size: 9.5px; line-height: 1.45; }
+.day-column.after small { color: var(--muted); }
+.rollout { max-width: 1020px; }
+.rollout .scene-copy { max-width: 700px; }
+.rollout-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 34px; border-bottom: 1px solid var(--line); }
+.rollout-step { padding: 0 24px 22px 0; border-top: 1px solid var(--line); }
+.rollout-step + .rollout-step { padding-left: 24px; }
+.rollout-step b { display: block; padding-top: 13px; color: var(--coral); font-size: 10px; font-weight: 500; }
+.rollout-step h3 { margin: 14px 0 6px; color: var(--paper); font-family: var(--display); font-size: 23px; font-weight: 500; letter-spacing: -.03em; }
+.rollout-step p { max-width: 225px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+@media (max-width: 800px) {
+  .daychange { grid-template-columns: 1fr; gap: 24px; }
+  .day-compare { grid-template-columns: 1fr; }
+  .day-column { min-height: 0; }
+  .rollout-steps { grid-template-columns: 1fr; }
+  .rollout-step, .rollout-step + .rollout-step { padding: 0 0 16px; }
+  .rollout-step h3 { font-size: 20px; }
+}

@@ -1,6 +1,6 @@
-# Demo para la empresa — DocuSearch AI
+# Demo para la empresa — búsqueda documental
 
-Demo autónomo, animado y sin dependencias de JavaScript, preparado para exponer la aplicación a la empresa en unos 3 minutos.
+Demo autónomo, animado y sin dependencias de JavaScript, preparado para exponer la aplicación a la empresa en unos 4 minutos.
 
 ## Abrir
 
@@ -22,7 +22,9 @@ También se puede abrir directamente `index.html`; las capturas usan rutas relat
 | Cómo responde | Buscar primero, redactar después y verificar siempre |
 | Agentes | Los 7 agentes y el flujo Recuperador → Redactor → Verificador |
 | Con fuentes | La respuesta se puede comprobar y respeta permisos |
+| En el día a día | El cambio concreto entre buscar a ciegas y decidir con contexto |
 | Herramientas | Ingesta, búsqueda híbrida, agentes, conectores, permisos, auditoría, coste y calidad |
+| Cómo empezar | Una implantación gradual: ordenar, probar y ampliar |
 | Control | Gobernanza, roles y doble control |
 | Cierre | Menos tiempo buscando, más tiempo decidiendo |
 
@@ -42,7 +44,7 @@ La última escena incluye el enlace al buscador web real de la aplicación.
 El demo incluye voz neural pregrabada en español de Costa Rica y subtítulos:
 
 ```text
-assets/audio/00-inicio.mp3 ... 08-cierre.mp3
+assets/audio/00-inicio.mp3 ... 10-cierre.mp3
 ```
 
 La narración comienza al pulsar **Comenzar recorrido**. Los controles permiten reproducir, pausar, repetir la escena, silenciar y seguir los subtítulos visuales.
@@ -51,7 +53,7 @@ La voz se genera con Microsoft Edge TTS (`es-CR-MariaNeural`) y queda almacenada
 
 ## Recursos
 
-Las imágenes están en `assets/` y provienen de la aplicación real:
+Las imágenes anonimizadas están en `assets/anon/` y provienen de la aplicación real:
 
 ```text
 dashboard.png
