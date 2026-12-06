@@ -1,6 +1,6 @@
-# Demo para gerencia — DocuSearch AI
+# Demo para la empresa — DocuSearch AI
 
-Demo autónomo, animado y sin dependencias de JavaScript, preparado para exponer la aplicación a gerencia en unos 3 minutos.
+Demo autónomo, animado y sin dependencias de JavaScript, preparado para exponer la aplicación a la empresa en unos 3 minutos.
 
 ## Abrir
 

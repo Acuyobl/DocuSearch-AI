@@ -18,13 +18,13 @@
   const narration = [
     "Bienvenidos a DocuSearch AI. Un recorrido breve para ver cómo la información de la empresa se convierte en respuestas claras, con fuentes y control.",
     "Cada día, la empresa genera contratos, informes, políticas y actas. La información existe, pero encontrarla depende de las carpetas, del correo y de la memoria de las personas.",
-    "DocuSearch AI cambia la pregunta. La gerencia escribe lo que necesita saber y el sistema busca en los expedientes autorizados. Una respuesta clara, con la fuente exacta, en segundos.",
+    "DocuSearch AI cambia la pregunta. La empresa escribe lo que necesita saber y el sistema busca en los expedientes autorizados. Una respuesta clara, con la fuente exacta, en segundos.",
     "Primero entiende la pregunta. Después recupera los fragmentos relevantes, los ordena y redacta una respuesta. Finalmente, las reglas de la empresa verifican cada cita antes de mostrarla.",
     "El trabajo lo hace un equipo de siete agentes. El Recuperador encuentra la evidencia. El Redactor la convierte en una explicación. El Verificador controla las fuentes. Los demás agentes cuidan la carga, la calidad, la auditoría y la operación.",
     "La confianza no se pide: se demuestra. Cada afirmación importante llega con su documento y su página. Y si no hay información suficiente, el sistema lo dice en lugar de inventar.",
     "Todo esto se apoya en herramientas que ya están funcionando: carga de PDF, búsqueda híbrida, agentes, conectores, permisos, auditoría, control del coste de IA y calidad del índice.",
     "La comodidad no puede costar control. DocuSearch aplica permisos por rol, registra la actividad y permite que las acciones sensibles requieran una segunda aprobación.",
-    "El resultado es simple: menos tiempo buscando, más tiempo decidiendo. DocuSearch AI pone la memoria documental de la empresa al servicio de la gerencia."
+    "El resultado es simple: menos tiempo buscando, más tiempo decidiendo. DocuSearch AI pone la memoria documental al servicio de la empresa."
   ];
   const audioFiles = [
     "assets/audio/00-inicio.mp3",
