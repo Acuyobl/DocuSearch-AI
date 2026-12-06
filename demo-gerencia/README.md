@@ -41,13 +41,13 @@ La última escena incluye el enlace al buscador web real de la aplicación.
 
 ## Narración
 
-El demo incluye voz neural pregrabada en español de Costa Rica y subtítulos:
+El demo incluye voz neural pregrabada en español de Costa Rica:
 
 ```text
 assets/audio/00-inicio.mp3 ... 10-cierre.mp3
 ```
 
-La narración comienza al pulsar **Comenzar recorrido**. Los controles permiten reproducir, pausar, repetir la escena, silenciar y seguir los subtítulos visuales.
+La narración comienza al pulsar **Comenzar recorrido**. Los controles permiten reproducir, pausar, repetir la escena, silenciar la narración.
 
 La voz se genera con Microsoft Edge TTS (`es-CR-MariaNeural`) y queda almacenada localmente; no necesita conexión durante la presentación.
 

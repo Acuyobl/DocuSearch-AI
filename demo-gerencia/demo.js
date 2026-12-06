@@ -74,9 +74,8 @@
   }
 
   function showCaption() {
-    const text = narration[index] || "";
-    subtitle.textContent = text;
-    subtitle.classList.toggle("is-visible", Boolean(text));
+    if (!subtitle) return;
+    subtitle.textContent = narration[index] || "";
   }
 
   function setPlayingIcon() {
