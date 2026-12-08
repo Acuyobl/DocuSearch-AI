@@ -170,7 +170,11 @@ public static class ServiceRegistration
         builder.Services.AddScoped<RagSourceStore>();
         builder.Services.AddScoped<RagQueryService>();
         builder.Services.AddScoped<LangGraphRagService>();
-        builder.Services.AddSingleton<ILangGraphRunner, ProcessLangGraphRunner>();
+        builder.Services.AddOptions<PythonWorkerOptions>().Bind(builder.Configuration.GetSection("PythonWorker"))
+            .Validate(o => o.StartupTimeoutSeconds is >= 5 and <= 600, "PythonWorker:StartupTimeoutSeconds debe estar entre 5 y 600.")
+            .ValidateOnStart();
+        builder.Services.AddSingleton<IPythonWorker, ResidentPythonWorker>();
+        builder.Services.AddSingleton<ILangGraphRunner, PythonLangGraphRunner>();
         builder.Services.AddScoped<RagEvaluationService>();
         builder.Services.AddScoped<RagObservabilityService>();
         builder.Services.Configure<OpenCodeOptions>(builder.Configuration.GetSection("OpenCode"));

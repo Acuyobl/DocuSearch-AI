@@ -322,28 +322,36 @@ def build_chain(request: Request):
     return prompt | RunnableLambda(invoke_model) | StrOutputParser() | RunnableLambda(finish)
 
 
-def main() -> None:
-    if sys.argv[1:] == ["--check"]:
-        print(json.dumps({"status": "ready", "framework": "LangChain", "provider": "opencode-local"}))
-        return
-    if sys.argv[1:]:
-        raise ValueError("Unexpected arguments.")
-    payload = sys.stdin.buffer.read(100_001)
-    if len(payload) > 100_000:
+MAX_REQUEST_BYTES = 100_000
+# Errores esperables: se informan sin detalles y nunca se recurre a otro proveedor.
+HANDLED_ERRORS = (ValueError, httpx.HTTPError, ConnectionError, TimeoutError)
+
+
+def handle(payload: bytes) -> dict:
+    """Procesa una petición JSON. Lo usan main() y el worker residente (worker_server.py)."""
+    if len(payload) > MAX_REQUEST_BYTES:
         raise ValueError("Request exceeds the context limit.")
     request = Request.model_validate_json(payload)
     context = json.dumps(
         {"question": request.question, "sources": [source.model_dump() for source in request.sources]},
         ensure_ascii=False,
     )
-    result = build_chain(request).invoke({"context": context})
-    print(json.dumps(result, ensure_ascii=False))
+    return build_chain(request).invoke({"context": context})
+
+
+def main() -> None:
+    if sys.argv[1:] == ["--check"]:
+        print(json.dumps({"status": "ready", "framework": "LangChain", "provider": "opencode-local"}))
+        return
+    if sys.argv[1:]:
+        raise ValueError("Unexpected arguments.")
+    print(json.dumps(handle(sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)), ensure_ascii=False))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, httpx.HTTPError, ConnectionError, TimeoutError) as error:
+    except HANDLED_ERRORS as error:
         print(f"LangChain/OpenCode failed ({type(error).__name__}); no fallback was used.", file=sys.stderr)
         sys.exit(1)
     finally:

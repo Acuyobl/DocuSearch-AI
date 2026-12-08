@@ -11,11 +11,12 @@ public interface ILangGraphRunner
         object? request = null, CancellationToken cancellationToken = default);
 }
 
-public sealed class ProcessLangGraphRunner : ILangGraphRunner
+/// <summary>Runner real: delega en el worker Python (residente o por petición, según PythonWorker:Resident).</summary>
+public sealed class PythonLangGraphRunner(IPythonWorker worker) : ILangGraphRunner
 {
     public Task<string> RunAsync(string pythonExecutable, string scriptFile, int timeoutSeconds,
         object? request = null, CancellationToken cancellationToken = default) =>
-        LangChainRunner.RunAsync(pythonExecutable, scriptFile, timeoutSeconds, request);
+        worker.RunAsync(pythonExecutable, scriptFile, timeoutSeconds, request, cancellationToken);
 }
 
 

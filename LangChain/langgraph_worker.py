@@ -348,17 +348,20 @@ def run(request: Request) -> dict[str, Any]:
     }
 
 
+def handle(payload: bytes) -> dict[str, Any]:
+    """Procesa una petición JSON. Lo usan main() y el worker residente (worker_server.py)."""
+    if len(payload) > MAX_REQUEST_BYTES:
+        raise ValueError("Request exceeds the context limit.")
+    return run(Request.model_validate_json(payload))
+
+
 def main() -> None:
     if sys.argv[1:] == ["--check"]:
         print(json.dumps({"status": "ready", "framework": "LangGraph", "provider": "opencode-2"}))
         return
     if sys.argv[1:]:
         raise ValueError("Unexpected arguments.")
-    payload = sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)
-    if len(payload) > MAX_REQUEST_BYTES:
-        raise ValueError("Request exceeds the context limit.")
-    request = Request.model_validate_json(payload)
-    print(json.dumps(run(request), ensure_ascii=False))
+    print(json.dumps(handle(sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)), ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -41,6 +41,7 @@ public sealed class OpenCodeClient
     private readonly OpenCodeOptions settings;
     private readonly AgentResilience resilience;
     private readonly EngineSwitches? switches;
+    private readonly IPythonWorker pythonWorker;
 
     /// <summary>Configurado en appsettings y activado por la administración en Motores IA.</summary>
     public bool Enabled => settings.Enabled && (switches is null || switches.OpenCodeEnabled);
@@ -51,10 +52,11 @@ public sealed class OpenCodeClient
     public bool UseLangChain => settings.UseLangChain;
 
     public OpenCodeClient(HttpClient http, IOptions<OpenCodeOptions> options, AgentResilience? resilience = null,
-        EngineSwitches? switches = null)
+        EngineSwitches? switches = null, IPythonWorker? pythonWorker = null)
     {
         settings = options.Value;
         this.switches = switches;
+        this.pythonWorker = pythonWorker ?? new ProcessPythonWorker();
         this.resilience = resilience ?? new AgentResilience(Options.Create(new ResilienceOptions()),
             Microsoft.Extensions.Logging.Abstractions.NullLogger<AgentResilience>.Instance);
         if (!Uri.TryCreate(settings.BaseUrl, UriKind.Absolute, out var endpoint) ||
@@ -329,7 +331,7 @@ public sealed class OpenCodeClient
             sources,
             system = AssistantPrompt.For(style)
         };
-        var raw = await LangChainRunner.RunAsync(settings.PythonExecutable, "opencode_worker.py", settings.TimeoutSeconds, request);
+        var raw = await pythonWorker.RunAsync(settings.PythonExecutable, "opencode_worker.py", settings.TimeoutSeconds, request);
         LangChainAnswer generated;
         try
         {
@@ -352,7 +354,7 @@ public sealed class OpenCodeClient
 
     private async Task CheckLangChainAsync()
     {
-        var raw = await LangChainRunner.RunAsync(settings.PythonExecutable, "opencode_worker.py", settings.TimeoutSeconds);
+        var raw = await pythonWorker.RunAsync(settings.PythonExecutable, "opencode_worker.py", settings.TimeoutSeconds);
         using var check = JsonDocument.Parse(raw);
         if (check.RootElement.GetProperty("status").GetString() != "ready" ||
             check.RootElement.GetProperty("framework").GetString() != "LangChain")

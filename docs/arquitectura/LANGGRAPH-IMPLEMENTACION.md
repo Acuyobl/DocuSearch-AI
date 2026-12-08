@@ -8,7 +8,7 @@
 |---|---|---|
 | Grafo LangGraph | `LangChain/langgraph_worker.py` | Funcional |
 | Pruebas del grafo | `LangChain/test_langgraph_worker.py` | 7/7 |
-| Runner .NET | reutiliza `Services/LangChainRunner.cs` | Funcional |
+| Runner .NET | `PythonLangGraphRunner` → `IPythonWorker` (worker residente `LangChain/worker_server.py`; proceso por petición como respaldo) | Funcional |
 | Servicio C# | `Services/Rag/LangGraphRagService.cs` | Funcional |
 | Integración RAG | `Services/Rag/RagQueryService.cs` | Solo resumen/análisis |
 | Bandera/config | `Services/AssistantRuntime.cs`, `appsettings.json` | `UseLangGraph=false` |

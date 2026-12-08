@@ -174,6 +174,8 @@ Cli/
 
 ### D11 — Worker Python como proceso por petición (P2)
 
+> **Estado (fase 4):** hecho. `LangChain/worker_server.py` (biblioteca estándar, sin FastAPI) atiende a los dos workers desde un proceso residente en loopback con token por arranque; `ResidentPythonWorker` lo lanza bajo demanda, lo relanza si muere y vuelve al proceso por petición si no puede arrancar. Medido: 2,4 s (LangChain) y 3 s (LangGraph) de arranque por pregunta pasan a 3–240 ms. No se reintenta una petición cortada, para no cobrar dos veces la llamada al modelo. De paso se arregló `setup.ps1`, que comprobaba un `worker.py` inexistente.
+
 **Evidencia:** [`LangChainRunner.RunAsync`](../Services/LangChainRunner.cs#L10) lanza `python.exe` con `ProcessStartInfo` en cada llamada (LangGraph y LangChain). Cada pregunta paga el arranque del intérprete y la importación de LangChain (varios segundos).
 
 **Cambio:** si `Assistant:UseLangGraph` o `OpenCode:UseLangChain` van a usarse en producción, convertir el worker en un servicio residente (FastAPI/uvicorn en loopback) con `HttpClient` tipado y `AgentResilience`. Si son experimentales, mantenerlos apagados (como ahora) y documentarlo así.

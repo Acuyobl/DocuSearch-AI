@@ -1939,6 +1939,50 @@ if (Suite("--langgraph"))
         Assert(await Graph(runner).TryGenerateAsync("Resume", [graphHit], empty,
             AnswerStyle.Summary, default) is null && runner.Calls == 0);
     });
+    ResidentPythonWorker Resident() => new(Options.Create(new PythonWorkerOptions { StartupTimeoutSeconds = 30 }),
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<ResidentPythonWorker>.Instance);
+    await Check("Worker residente: sin Python vuelve al proceso por petición con el mismo error", async () =>
+    {
+        await using var worker = Resident();
+        var missing = Path.Combine(Path.GetTempPath(), "no-existe", "python.exe");
+        await ThrowsAsync<InvalidOperationException>(() => worker.RunAsync(missing, "opencode_worker.py", 5, new { question = "x" }));
+        Assert(worker.Port is null, "Sin Python no debe quedar ningún worker residente.");
+    });
+    // Python del sistema (o DOCUSEARCH_PYTHON). Sin dependencias de LangChain el worker responde 503;
+    // con ellas, la petición inválida falla en la validación (500). En ambos casos se prueba el ciclo de vida.
+    var systemPython = Environment.GetEnvironmentVariable("DOCUSEARCH_PYTHON") is { Length: > 0 } configured
+        ? configured
+        : (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
+            .Where(dir => dir.Length > 0 && !dir.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(dir => new[] { Path.Combine(dir, "python.exe"), Path.Combine(dir, "python3") })
+            .FirstOrDefault(File.Exists);
+    if (systemPython is null)
+        Console.WriteLine("INFO Worker residente: no hay Python en PATH; se omite la prueba del ciclo de vida.");
+    else
+        await Check("Worker residente: arranca una vez, se reutiliza y se detiene al liberarlo", async () =>
+        {
+            int port;
+            await using (var worker = Resident())
+            {
+                var first = await ThrowsWithMessageAsync(() => worker.RunAsync(systemPython, "opencode_worker.py", 60, new { question = "x" }));
+                Assert(first.Contains("LangChain no completó la consulta", StringComparison.Ordinal), first);
+                port = worker.Port ?? throw new InvalidOperationException("El worker residente no arrancó.");
+                await ThrowsAsync<InvalidOperationException>(() => worker.RunAsync(systemPython, "opencode_worker.py", 60, new { question = "x" }));
+                Assert(worker.Port == port, "La segunda petición debe reutilizar el mismo worker.");
+                using var anonymous = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+                using var denied = await anonymous.PostAsync("run/opencode_worker.py", new StringContent("{}"));
+                Assert(denied.StatusCode == HttpStatusCode.Unauthorized, "Sin token el worker debe responder 401.");
+            }
+            using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            await ThrowsAsync<HttpRequestException>(() => probe.GetAsync($"http://127.0.0.1:{port}/health"));
+        });
+}
+
+async Task<string> ThrowsWithMessageAsync(Func<Task> action)
+{
+    try { await action(); }
+    catch (InvalidOperationException ex) { return ex.Message; }
+    throw new InvalidOperationException("Se esperaba InvalidOperationException.");
 }
 
 if (args.Contains("--database"))

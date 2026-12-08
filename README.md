@@ -413,10 +413,15 @@ si Ollama no responde el perfil aparece como «sin conexión». Requiere Ollama 
 modelo descargado y el entorno Python de `setup.ps1`; la aplicación no instala ni
 descarga modelos automáticamente.
 
-Python se ejecuta por consulta como proceso hijo con `-I`, sin shell ni servidor
-Python adicional. La pregunta y las fuentes viajan por stdin, y la respuesta JSON
-por stdout; no se guardan en archivos temporales. El proceso termina tras responder,
-fallar o agotar el tiempo de espera. El entorno heredado se restringe y el tracing
+Python corre como **worker residente** (`LangChain/worker_server.py`, `PythonWorker:Resident=true`):
+la aplicación lo lanza con `-I` la primera vez que hace falta y lo reutiliza, así que cada
+consulta ya no paga el arranque del intérprete ni la importación de LangChain/LangGraph
+(2–3 s antes; ahora milisegundos). Escucha solo en `127.0.0.1`, en un puerto efímero, y
+exige un token aleatorio que la aplicación genera en cada arranque. Termina cuando la
+aplicación cierra su stdin y se relanza solo si muere. Si no puede arrancar, cada consulta
+vuelve al modo anterior (`PythonWorker:Resident=false`): un proceso hijo por consulta, con
+la pregunta y las fuentes por stdin y la respuesta JSON por stdout. En ambos modos nada se
+guarda en archivos temporales, el entorno heredado se restringe y el tracing
 LangSmith/LangChain se desactiva para evitar envío de consultas a telemetría externa.
 
 Preparación única (descarga paquetes de PyPI, no documentos):

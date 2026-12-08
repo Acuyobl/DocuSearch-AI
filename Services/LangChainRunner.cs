@@ -9,34 +9,7 @@ public static class LangChainRunner
 {
     public static async Task<string> RunAsync(string pythonExecutable, string scriptFile, int timeoutSeconds, object? request = null)
     {
-        var executable = Environment.ExpandEnvironmentVariables(pythonExecutable);
-        var script = Path.Combine(AppContext.BaseDirectory, "LangChain", scriptFile);
-        if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable) || !File.Exists(script))
-            throw new InvalidOperationException("No se encontró Python de LangChain o su worker. Ejecuta LangChain\\setup.ps1 y publica nuevamente la aplicación.");
-        var start = new ProcessStartInfo(executable)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardInput = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardInputEncoding = new UTF8Encoding(false),
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
-            WorkingDirectory = Path.GetDirectoryName(script)!
-        };
-        start.ArgumentList.Add("-I");
-        start.ArgumentList.Add(script);
-        if (request is null) start.ArgumentList.Add("--check");
-        start.Environment.Clear();
-        foreach (var key in new[]
-        {
-            "SystemRoot", "WINDIR", "TEMP", "TMP", "LOCALAPPDATA",
-            "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_BASE_URL"
-        })
-            if (Environment.GetEnvironmentVariable(key) is { } value) start.Environment[key] = value;
-        start.Environment["LANGSMITH_TRACING"] = "false";
-        start.Environment["LANGCHAIN_TRACING_V2"] = "false";
+        var start = CreateStartInfo(pythonExecutable, scriptFile, request is null ? ["--check"] : []);
         using var process = new Process { StartInfo = start };
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
         var started = false;
@@ -77,6 +50,43 @@ public static class LangChainRunner
             await timeout.CancelAsync();
             if (started && !process.HasExited) process.Kill(entireProcessTree: true);
         }
+    }
+
+    /// <summary>
+    /// Proceso Python aislado (-I, entorno mínimo, trazas de LangSmith apagadas) para un script de
+    /// LangChain/. Lo comparten el modo por petición y el worker residente.
+    /// </summary>
+    public static ProcessStartInfo CreateStartInfo(string pythonExecutable, string scriptFile, IEnumerable<string> arguments)
+    {
+        var executable = Environment.ExpandEnvironmentVariables(pythonExecutable);
+        var script = Path.Combine(AppContext.BaseDirectory, "LangChain", scriptFile);
+        if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable) || !File.Exists(script))
+            throw new InvalidOperationException("No se encontró Python de LangChain o su worker. Ejecuta LangChain\\setup.ps1 y publica nuevamente la aplicación.");
+        var start = new ProcessStartInfo(executable)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(false),
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8,
+            WorkingDirectory = Path.GetDirectoryName(script)!
+        };
+        start.ArgumentList.Add("-I");
+        start.ArgumentList.Add(script);
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        start.Environment.Clear();
+        foreach (var key in new[]
+        {
+            "SystemRoot", "WINDIR", "TEMP", "TMP", "LOCALAPPDATA",
+            "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_BASE_URL"
+        })
+            if (Environment.GetEnvironmentVariable(key) is { } value) start.Environment[key] = value;
+        start.Environment["LANGSMITH_TRACING"] = "false";
+        start.Environment["LANGCHAIN_TRACING_V2"] = "false";
+        return start;
     }
 
     private static async Task<string> ReadBoundedAsync(StreamReader reader, CancellationToken cancellationToken)
