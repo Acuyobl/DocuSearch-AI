@@ -1951,7 +1951,9 @@ if (args.Contains("--database"))
     var settings = new SqlConnectionStringBuilder(connection);
     if (!settings.InitialCatalog.EndsWith("_tests", StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("Las pruebas de integración requieren una base con sufijo _tests.");
-    var factory = new TestFactory(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection, sql => sql.UseCompatibilityLevel(150)).Options);
+    // Igual que Program.cs: dbo.AppSettings se crea con SQL idempotente en DatabaseSetup, no con una migración.
+    var factory = new TestFactory(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection, sql => sql.UseCompatibilityLevel(150))
+        .ConfigureWarnings(warnings => warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)).Options);
     var session = Session();
     var service = new DocumentService(factory, session, processor);
     using var offlineHttp = new HttpClient();
