@@ -14,6 +14,7 @@ Punto de partida: el [README del proyecto](../README.md). Plan de mejoras vigent
 | [MCP-IMPLEMENTACION.md](arquitectura/MCP-IMPLEMENTACION.md) | MCP: revisión y guía de implementación |
 | [LANGFUSE-INTEGRACION.md](arquitectura/LANGFUSE-INTEGRACION.md) ([PDF](arquitectura/LANGFUSE-INTEGRACION.pdf)) | Langfuse: investigación e integración |
 | [MODERN-WEB-GUIDANCE-ANALISIS.md](arquitectura/MODERN-WEB-GUIDANCE-ANALISIS.md) | Modern Web Guidance aplicado al proyecto |
+| [ANALISIS-MIGRACION-MICROSOFT.md](arquitectura/ANALISIS-MIGRACION-MICROSOFT.md) | Migración a LLM y herramientas de Microsoft con gobernanza de datos (Foundry, Purview, Entra ID) |
 | [PROCESO_ACTUAL.svg](arquitectura/PROCESO_ACTUAL.svg) | Diagrama del proceso actual |
 
 ## Operación y pruebas
