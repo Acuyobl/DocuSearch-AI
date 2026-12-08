@@ -2063,6 +2063,42 @@ if (args.Contains("--database"))
         }
         finally { await service.SwitchProfileAsync(admin.Id); }
     });
+    await Check("SQL Server: las políticas de la API usan el usuario activo de la base, no la cookie", async () =>
+    {
+        var handler = new ActiveUserHandler(factory);
+        async Task<bool> Allowed(AppUser user, ActiveUserRequirement requirement)
+        {
+            var principal = new ClaimsPrincipal(new ClaimsIdentity(AuthService.BuildClaims(user), "test"));
+            var context = new Microsoft.AspNetCore.Authorization.AuthorizationHandlerContext([requirement], principal, null);
+            await handler.HandleAsync(context);
+            return context.HasSucceeded;
+        }
+        var adminPolicy = new ActiveUserRequirement(AccessPolicies.Admin, Permissions.CanAdmin);
+        var auditorPolicy = new ActiveUserRequirement(AccessPolicies.Auditor, Permissions.CanAudit);
+        Assert(await Allowed(admin, adminPolicy) && await Allowed(admin, auditorPolicy), "El administrador activo pasa ambas políticas.");
+        Assert(!await Allowed(consultant, adminPolicy) && !await Allowed(consultant, auditorPolicy), "El consultor no pasa ninguna.");
+
+        // Administrador desactivado con la cookie aún válida: los claims dicen admin_general, la base dice inactivo.
+        var disabled = new AppUser
+        {
+            Name = "Admin Desactivado", Email = "admin.desactivado@example.test",
+            Role = "admin_general", Department = admin.Department, Status = "Inactivo"
+        };
+        await using (var db = await factory.CreateDbContextAsync()) { db.Users.Add(disabled); await db.SaveChangesAsync(); }
+        try
+        {
+            Assert(!await Allowed(disabled, adminPolicy), "Un administrador desactivado pierde el acceso aunque conserve la cookie.");
+            // Rol distinto en la base (p. ej. rebajado tras emitir la cookie): los claims antiguos no bastan.
+            var forged = new AppUser { Id = consultant.Id, Name = consultant.Name, Email = consultant.Email,
+                Role = "admin_general", Department = consultant.Department, Status = "Activo" };
+            Assert(!await Allowed(forged, adminPolicy), "Una cookie con rol de administrador no basta si la base dice otro rol.");
+        }
+        finally
+        {
+            await using var db = await factory.CreateDbContextAsync();
+            await db.Users.Where(user => user.Id == disabled.Id).ExecuteDeleteAsync();
+        }
+    });
     await Check("SQL Server: metadatos sin texto y páginas bajo demanda respetan permisos", async () =>
     {
         var full = await service.LoadAsync();
