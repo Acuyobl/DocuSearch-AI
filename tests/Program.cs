@@ -16,6 +16,11 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Caching.Memory;
 
 var passed = 0;
+// --all activa todas las suites deterministas (sin red ni servicios) en una sola ejecución.
+// --database, --opencode y --langchain-opencode necesitan servicios y se piden aparte.
+string[] deterministicSuites = ["--verifier", "--inspector", "--catalog", "--audit", "--auth", "--rag",
+    "--governance", "--ai", "--mcp", "--langgraph"];
+bool Suite(string flag) => args.Contains(flag) || (args.Contains("--all") && deterministicSuites.Contains(flag));
 var failed = 0;
 void Assert(bool condition, string message = "Condición incumplida")
 {
@@ -722,7 +727,7 @@ await Check("OpenCode: el modo LangChain se refleja en el motor", () => Sync(() 
     }));
     Assert(client.UseLangChain && client.Engine.Contains("LangChain", StringComparison.Ordinal));
 }));
-if (args.Contains("--verifier"))
+if (Suite("--verifier"))
 {
     var verifierDocument = new DocumentItem
     {
@@ -805,7 +810,7 @@ if (args.Contains("--verifier"))
     }));
 }
 
-if (args.Contains("--inspector"))
+if (Suite("--inspector"))
 {
     var inspectorGood = new DocumentItem
     {
@@ -931,7 +936,7 @@ if (args.Contains("--inspector"))
     }));
 }
 
-if (args.Contains("--catalog"))
+if (Suite("--catalog"))
 {
     var catalogDocument = new DocumentItem
     {
@@ -977,7 +982,7 @@ if (args.Contains("--catalog"))
     }));
 }
 
-if (args.Contains("--audit"))
+if (Suite("--audit"))
 {
     AuditEvent AuditRow(string action, string status, DateTimeOffset timestamp, string user = "tester") => new()
     {
@@ -1025,13 +1030,13 @@ if (args.Contains("--audit"))
     }));
 }
 
-if (args.Contains("--auth"))
+if (Suite("--auth"))
 {
     // El bloqueo y el anti-replay viven en SQL Server (LoginThrottle): sus pruebas están en --database.
     Console.WriteLine("INFO Bloqueo de login y anti-replay TOTP: se prueban en --database.");
 }
 
-if (args.Contains("--rag"))
+if (Suite("--rag"))
 {
     var ragPersonas = new DocumentItem
     {
@@ -1601,7 +1606,7 @@ if (args.Contains("--rag"))
     }));
 }
 
-if (args.Contains("--governance"))
+if (Suite("--governance"))
 {
     var auditActor = new AuditActor("Ana Admin", "admin_general", "10.0.0.7");
     var auditNow = new DateTimeOffset(2026, 11, 15, 10, 0, 0, TimeSpan.Zero);
@@ -1728,7 +1733,7 @@ if (args.Contains("--governance"))
     }));
 }
 
-if (args.Contains("--ai"))
+if (Suite("--ai"))
 {
     await Check("Consumo IA: periodo = mes calendario UTC, también en los bordes", () => Sync(() =>
     {
@@ -1857,7 +1862,7 @@ if (args.Contains("--ai"))
     }));
 }
 
-if (args.Contains("--mcp"))
+if (Suite("--mcp"))
 {
     await Check("MCP: el hash de token es estable y no reversible", () => Sync(() =>
     {
@@ -1869,7 +1874,7 @@ if (args.Contains("--mcp"))
     }));
 }
 
-if (args.Contains("--langgraph"))
+if (Suite("--langgraph"))
 {
     var graphOptions = Options.Create(new AssistantOptions
     {
@@ -2206,18 +2211,20 @@ if (args.Contains("--database"))
         try
         {
             var readable = (await service.LoadAsync()).Documents.Select(d => d.InternalCode).ToHashSet();
-            var generated = false;
-            using var http = new HttpClient(new TestHttpHandler(async (request, _) =>
+            // Se captura el prompt que llega a OpenCode y se leen las fuentes del JSON que lo cierra.
+            var sent = new List<string>();
+            using var http = OpenCodeMock("""{"answer":"Resumen autorizado","citations":[1]}""", request =>
             {
-                if (request.RequestUri!.AbsolutePath == "/api/show") return JsonResponse(localModelJson);
-                using var payload = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
-                using var context = JsonDocument.Parse(payload.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!);
-                Assert(context.RootElement.GetProperty("sources").EnumerateArray().All(s => readable.Contains(s.GetProperty("code").GetString()!)));
-                generated = true;
-                return JsonResponse(ChatJson("""{"answer":"Resumen autorizado","citations":[1]}"""));
-            }));
+                if (!request.RequestUri!.AbsolutePath.EndsWith("/prompt", StringComparison.Ordinal)) return;
+                using var prompt = JsonDocument.Parse(request.Content!.ReadAsStringAsync().Result);
+                var text = prompt.RootElement.GetProperty("text").GetString()!;
+                using var payload = JsonDocument.Parse(text[text.IndexOf("{\"question\"", StringComparison.Ordinal)..]);
+                sent.AddRange(payload.RootElement.GetProperty("sources").EnumerateArray().Select(s => s.GetProperty("code").GetString()!));
+            });
             var answer = await new LocalAgent(service, session, telemetry, OpenCodeFor(http)).AskAsync("Resume POL-2025-0012");
-            Assert(generated && answer.Provider.Contains("OpenCode") && answer.Sources.All(s => readable.Contains(s.Document.InternalCode)));
+            Assert(sent.Count > 0, $"El consultor debe llegar a OpenCode con fuentes (proveedor: {answer.Provider}).");
+            Assert(sent.All(readable.Contains), "Solo se envían a OpenCode fuentes que el consultor puede leer.");
+            Assert(answer.Provider.Contains("OpenCode") && answer.Sources.All(s => readable.Contains(s.Document.InternalCode)));
         }
         finally { await service.SwitchProfileAsync(admin.Id); }
     });

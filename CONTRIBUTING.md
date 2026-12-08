@@ -28,7 +28,7 @@ La cadena de conexión y el arranque se detallan en el [README](README.md).
 ## Ejecutar los checks
 
 ```powershell
-dotnet run --project tests/DocuSearch.Checks.csproj
+dotnet run --project tests/DocuSearch.Checks.csproj -- --all   # todas las suites deterministas
 ```
 
 Los checks de integración con SQL Server requieren `--database` y una base
@@ -39,7 +39,9 @@ $env:DOCUSEARCH_TEST_CONNECTION = "Server=...;Database=DocuSearch_tests;..."
 dotnet run --project tests/DocuSearch.Checks.csproj -- --database
 ```
 
-En CI solo se ejecutan los checks que no necesitan base de datos.
+En CI se ejecutan `--all` (Windows), `--database` contra un contenedor SQL Server
+(Linux) y `pytest` de `LangChain/`. Quedan fuera `tests/mcp`, Playwright (`tests/e2e`)
+y `--opencode`, porque necesitan la app arrancada, credenciales o un servidor OpenCode.
 
 ## Estilo
 

@@ -158,6 +158,8 @@ Cli/
 
 ### D10 — Suite de pruebas casera y CI parcial (P2)
 
+> **Estado (fase 4):** hechos los puntos 1–3. `--all` agrupa las suites deterministas; el CI tiene jobs de SQL Server (`--database` en `ubuntu-latest` con `mssql/server:2022`) y de `pytest LangChain/`. Se arreglaron dos tests que fallaban sin que nadie lo viera: el de OpenCode con SQL Server (simulaba la API antigua de Ollama) y dos de `test_opencode_worker.py` (no conocían la API `/session`). Pendientes: 4 (xUnit, gradual) y 5 (cobertura, depende de xUnit). Playwright y `tests/mcp` siguen fuera del CI: necesitan la app arrancada, OpenCode/DeepSeek y cuentas TOTP.
+
 **Evidencia**
 - [`tests/Program.cs`](../tests/Program.cs) tiene 2.374 líneas con ~208 comprobaciones sobre un mini-framework propio (`Check`, `Assert`): no permite filtrar una prueba suelta, no mide cobertura ni ejecuta en paralelo.
 - El CI ejecuta `dotnet run` 11 veces (11 compilaciones incrementales y 11 arranques).

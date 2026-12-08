@@ -39,7 +39,6 @@ class FakeResponse:
 
 class FakeClient:
     instances: list["FakeClient"] = []
-    info_status = 200
 
     def __init__(self, **kwargs: object) -> None:
         self.kwargs = kwargs
@@ -55,8 +54,6 @@ class FakeClient:
         return None
 
     def get(self, path: str, params: object = None) -> FakeResponse:
-        if path == "/api/info":
-            return FakeResponse({"version": "2.2.5"}, self.info_status)
         if path == "/api/session/ses_test/message":
             return FakeResponse(
                 {
@@ -73,6 +70,9 @@ class FakeClient:
         raise AssertionError(path)
 
     def post(self, path: str, json: object = None) -> FakeResponse:
+        # Servidor solo con la API clásica: /session no existe y el worker cae a /api.
+        if path == "/session":
+            return FakeResponse({}, 404)
         if path == "/api/session":
             self.session_payload = json  # type: ignore[assignment]
             return FakeResponse({"data": {"id": "ses_test"}})
@@ -86,8 +86,33 @@ class FakeClient:
         return FakeResponse({})
 
 
+class NewApiClient(FakeClient):
+    """OpenCode 1.19+/2.x: sesión síncrona con /session/{id}/message."""
+
+    def post(self, path: str, json: object = None) -> FakeResponse:
+        if path == "/session":
+            self.session_payload = json  # type: ignore[assignment]
+            return FakeResponse({"id": "ses_new"})
+        if path == "/session/ses_new/message":
+            self.prompt_payload = json  # type: ignore[assignment]
+            return FakeResponse({
+                "parts": [{"type": "text", "text": '{"answer":"SLA 99.99%","citations":[1]}'}],
+                "info": {"tokens": {"input": 7, "output": 2}},
+            })
+        raise AssertionError(path)
+
+    def delete(self, path: str) -> FakeResponse:
+        self.deleted = path == "/session/ses_new"
+        return FakeResponse({})
+
+
 class NotOpenCode2Client(FakeClient):
-    info_status = 404
+    """Responde 200 pero no crea sesión en ninguna de las dos APIs."""
+
+    def post(self, path: str, json: object = None) -> FakeResponse:
+        if path in ("/session", "/api/session"):
+            return FakeResponse({})
+        raise AssertionError(path)
 
 
 class OpenCodeWorkerTests(unittest.TestCase):
@@ -133,6 +158,21 @@ class OpenCodeWorkerTests(unittest.TestCase):
         )
         self.assertIn("SLA 99.99%", client.prompt_payload["text"])
         self.assertIn("Use only the provided sources.", client.prompt_payload["text"])
+
+    def test_chain_uses_new_session_api(self) -> None:
+        with patch.object(opencode_worker.httpx, "Client", NewApiClient):
+            result = opencode_worker.build_chain(request()).invoke(
+                {"context": '{"question":"What SLA?","sources":[{"id":1,"text":"SLA 99.99%."}]}'}
+            )
+        self.assertEqual(result["answer"], "SLA 99.99%")
+        self.assertEqual((result["input_tokens"], result["output_tokens"]), (7, 2))
+        client = FakeClient.instances[-1]
+        self.assertTrue(client.deleted)
+        self.assertEqual(
+            client.session_payload["permissions"],
+            [{"action": "*", "resource": "*", "effect": "deny"}],
+        )
+        self.assertIn("SLA 99.99%", client.prompt_payload["parts"][0]["text"])
 
     def test_chain_rejects_non_open_code_2_server(self) -> None:
         with patch.object(opencode_worker.httpx, "Client", NotOpenCode2Client):

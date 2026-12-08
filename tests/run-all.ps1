@@ -8,31 +8,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'DocuSearch.Checks.csproj'
-$suites = @(
-    [pscustomobject]@{ Name = 'Base'; Args = @() },
-    [pscustomobject]@{ Name = 'AG-02 Verificador'; Args = @('--verifier') },
-    [pscustomobject]@{ Name = 'AG-10 Inspector'; Args = @('--inspector') },
-    [pscustomobject]@{ Name = 'AG-01 Catalogador'; Args = @('--catalog') },
-    [pscustomobject]@{ Name = 'AG-05 Auditor'; Args = @('--audit') },
-    [pscustomobject]@{ Name = 'Bloqueo de login'; Args = @('--auth') },
-    [pscustomobject]@{ Name = 'RAG híbrido'; Args = @('--rag') },
-    [pscustomobject]@{ Name = 'LangGraph C#'; Args = @('--langgraph') },
-    [pscustomobject]@{ Name = 'MCP'; Args = @('--mcp') },
-    [pscustomobject]@{ Name = 'Gobernanza'; Args = @('--governance') },
-    [pscustomobject]@{ Name = 'Consumo de IA'; Args = @('--ai') }
-)
 $failed = [System.Collections.Generic.List[string]]::new()
 
-foreach ($suite in $suites) {
-    Write-Host "`n=== $($suite.Name) ===" -ForegroundColor Cyan
-    $arguments = @('run', '--project', $project, '-c', 'Debug')
-    if ($suite.Args.Count -gt 0) {
-        $arguments += '--'
-        $arguments += $suite.Args
-    }
-    & dotnet @arguments
-    if ($LASTEXITCODE -ne 0) { $failed.Add($suite.Name) }
-}
+# --all agrupa las suites deterministas (base, verificador, inspector, catalogador, auditor,
+# login, RAG, LangGraph, MCP, gobernanza y consumo de IA) en una sola ejecución.
+Write-Host "`n=== Suites deterministas (--all) ===" -ForegroundColor Cyan
+& dotnet run --project $project -c Debug -- --all
+if ($LASTEXITCODE -ne 0) { $failed.Add('Suites deterministas (--all)') }
 
 if ($IncludeDatabase) {
     if ([string]::IsNullOrWhiteSpace($env:DOCUSEARCH_TEST_CONNECTION)) {
@@ -40,7 +22,7 @@ if ($IncludeDatabase) {
     }
     else {
         Write-Host "`n=== Integración SQL Server (--database) ===" -ForegroundColor Cyan
-        & dotnet run --project $project -c Debug -- --database
+        & dotnet run --project $project -c Debug --no-build -- --database
         if ($LASTEXITCODE -ne 0) { $failed.Add('SQL Server (--database)') }
     }
 }
