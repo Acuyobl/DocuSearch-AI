@@ -22,6 +22,12 @@ public static class OptionsValidation
         services.AddOptions<PineconeOptions>().ValidateOnStart();
         services.AddOptions<ResilienceOptions>().ValidateOnStart();
         services.AddOptions<AuthOptions>().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<DeepSeekOptions>, DeepSeekOptionsValidator>();
+        services.AddSingleton<IValidateOptions<OpenCodeOptions>, OpenCodeOptionsValidator>();
+        services.AddSingleton<IValidateOptions<AiGovernanceOptions>, AiGovernanceOptionsValidator>();
+        services.AddOptions<DeepSeekOptions>().ValidateOnStart();
+        services.AddOptions<OpenCodeOptions>().ValidateOnStart();
+        services.AddOptions<AiGovernanceOptions>().ValidateOnStart();
         return services;
     }
 
@@ -131,6 +137,50 @@ public sealed class AuthOptionsValidator : IValidateOptions<AuthOptions>
         foreach (var duplicate in options.Users.Where(user => !string.IsNullOrWhiteSpace(user.Email))
                      .GroupBy(user => user.Email.Trim(), StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1))
             errors.Add($"Auth:Users repite el correo {duplicate.Key}.");
+        return OptionsValidation.Result(errors);
+    }
+}
+
+/// <summary>DeepSeek directo. La clave no se exige aquí: llega por entorno y el cliente ya informa si falta.</summary>
+public sealed class DeepSeekOptionsValidator : IValidateOptions<DeepSeekOptions>
+{
+    public ValidateOptionsResult Validate(string? name, DeepSeekOptions options)
+    {
+        var errors = new List<string>();
+        if (!options.Enabled) return ValidateOptionsResult.Success;
+        if (!OptionsValidation.IsHttpUrl(options.BaseUrl)) errors.Add("DeepSeek:BaseUrl debe ser una URL http(s).");
+        if (string.IsNullOrWhiteSpace(options.Model)) errors.Add("DeepSeek:Model es obligatorio con DeepSeek:Enabled=true.");
+        if (options.TimeoutSeconds < 1) errors.Add("DeepSeek:TimeoutSeconds debe ser al menos 1.");
+        if (options.MaxOutputTokens is < 1 or > 65536) errors.Add("DeepSeek:MaxOutputTokens debe estar entre 1 y 65536.");
+        if (options.InputCostPerMillion < 0 || options.OutputCostPerMillion < 0)
+            errors.Add("DeepSeek:InputCostPerMillion y DeepSeek:OutputCostPerMillion no pueden ser negativos.");
+        return OptionsValidation.Result(errors);
+    }
+}
+
+public sealed class OpenCodeOptionsValidator : IValidateOptions<OpenCodeOptions>
+{
+    public ValidateOptionsResult Validate(string? name, OpenCodeOptions options)
+    {
+        var errors = new List<string>();
+        if (!options.Enabled) return ValidateOptionsResult.Success;
+        if (!OptionsValidation.IsHttpUrl(options.BaseUrl)) errors.Add("OpenCode:BaseUrl debe ser una URL http(s).");
+        if (options.TimeoutSeconds < 1) errors.Add("OpenCode:TimeoutSeconds debe ser al menos 1.");
+        return OptionsValidation.Result(errors);
+    }
+}
+
+/// <summary>Un precio negativo restaría consumo y dejaría el presupuesto de IA sin efecto.</summary>
+public sealed class AiGovernanceOptionsValidator : IValidateOptions<AiGovernanceOptions>
+{
+    public ValidateOptionsResult Validate(string? name, AiGovernanceOptions options)
+    {
+        var errors = new List<string>();
+        if (options.UsdPer1kInput < 0 || options.UsdPer1kOutput < 0)
+            errors.Add("AiGovernance:UsdPer1kInput y AiGovernance:UsdPer1kOutput no pueden ser negativos.");
+        foreach (var (model, price) in options.Pricing)
+            if (price is null || price.UsdPer1kInput < 0 || price.UsdPer1kOutput < 0)
+                errors.Add($"AiGovernance:Pricing:{model} no puede tener precios negativos.");
         return OptionsValidation.Result(errors);
     }
 }

@@ -168,6 +168,9 @@ await Check("Configuración: los valores por defecto pasan la validación de arr
     Assert(new ResilienceOptionsValidator().Validate(null, new ResilienceOptions()).Succeeded);
     var auth = new AuthOptions { Users = [new() { Email = "a@example.test", Role = "auditor" }] };
     Assert(new AuthOptionsValidator().Validate(null, auth).Succeeded);
+    Assert(new DeepSeekOptionsValidator().Validate(null, new DeepSeekOptions { Enabled = true }).Succeeded);
+    Assert(new OpenCodeOptionsValidator().Validate(null, new OpenCodeOptions { Enabled = true }).Succeeded);
+    Assert(new AiGovernanceOptionsValidator().Validate(null, new AiGovernanceOptions()).Succeeded);
 }));
 await Check("Configuración: rechaza valores sin sentido y desajustes entre secciones", () => Sync(() =>
 {
@@ -188,6 +191,17 @@ await Check("Configuración: rechaza valores sin sentido y desajustes entre secc
     }));
     Assert(auth.Contains("«root» no existe") && auth.Contains("repite el correo"), auth);
     Assert(!new ResilienceOptionsValidator().Validate(null, new ResilienceOptions { MaxAttempts = 0 }).Succeeded);
+    var deepSeek = Errors(new DeepSeekOptionsValidator().Validate(null,
+        new DeepSeekOptions { Enabled = true, BaseUrl = "api.deepseek.com", MaxOutputTokens = 0, InputCostPerMillion = -1 }));
+    Assert(deepSeek.Contains("DeepSeek:BaseUrl") && deepSeek.Contains("MaxOutputTokens") && deepSeek.Contains("negativos"), deepSeek);
+    Assert(new DeepSeekOptionsValidator().Validate(null, new DeepSeekOptions { Enabled = false, BaseUrl = "" }).Succeeded,
+        "DeepSeek apagado no se valida.");
+    Assert(!new OpenCodeOptionsValidator().Validate(null, new OpenCodeOptions { Enabled = true, TimeoutSeconds = 0 }).Succeeded);
+    var governance = Errors(new AiGovernanceOptionsValidator().Validate(null, new AiGovernanceOptions
+    {
+        Pricing = new(StringComparer.OrdinalIgnoreCase) { ["deepseek/deepseek-chat"] = new AiPricing(-0.1m, 0) }
+    }));
+    Assert(governance.Contains("AiGovernance:Pricing:deepseek/deepseek-chat"), governance);
 }));
 await Check("Ejemplos no inventan archivos PDF originales",() => Sync(() => Assert(seed.Documents.All(d => !d.HasOriginal))));
 await Check("Datos de ejemplo válidos y departamentos referenciados", () => Sync(() =>
