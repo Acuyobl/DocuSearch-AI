@@ -60,9 +60,9 @@ No incorporar paquetes Node para compilar CSS, ejecutar el modelo ni mostrar mé
 | [LocalAgent/LocalSearch](../../../Services/LocalSearch.cs) | Validación, selección de ruta, recuperación y reautorización |
 | [Permissions](../../../Services/Permissions.cs) | Matriz de acceso y contexto del circuito |
 | [DocumentService](../../../Services/DocumentService.cs) | Operaciones y auditoría autorizadas, transacciones |
-| [OllamaClient](../../../Services/OllamaClient.cs) | Endpoint/modelo, contexto acotado, citas y uso de tokens |
+| [OllamaClient](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/Services/OllamaClient.cs) (eliminado al quitar Ollama) | Endpoint/modelo, contexto acotado, citas y uso de tokens |
 | [LangChainRunner](../../../Services/LangChainRunner.cs) | Proceso Python, stdin/stdout, timeout y limpieza del proceso |
-| [Worker](../../../LangChain/worker.py) | Validación Pydantic, plantilla, ChatOllama y salida estructurada |
+| [Worker](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/LangChain/worker.py) (eliminado al quitar Ollama) | Validación Pydantic, plantilla, ChatOllama y salida estructurada |
 | [AgentObservability](../../../Services/AgentObservability.cs) | Persistir metadatos y restringir lectura |
 | [Panel](../../../Components/Modules/Observability.razor) | Últimas 500 trazas y agregados |
 | [WorkspaceState](../../../Services/WorkspaceState.cs) | Estado ocupado, errores, notificaciones y refresco |

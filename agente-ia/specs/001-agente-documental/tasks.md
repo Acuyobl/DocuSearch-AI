@@ -109,7 +109,7 @@ cambio documental; no implica una nueva ejecución de todas las pruebas anterior
 | RNF-07 | T21/T23/T25/T27/T29/T30 | Lista de campos, auditoría nueva sin pregunta y tracing apagado |
 
 Fuentes de pruebas: [.NET](../../../tests/Program.cs) y
-[Python](../../../LangChain/test_worker.py).
+[Python](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/LangChain/test_worker.py) (eliminado al quitar Ollama).
 
 ## 7. Pendientes propuestos, sujetos a aprobación
 

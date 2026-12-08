@@ -49,8 +49,8 @@ veracidad ni un grado de similitud vectorial.
   capacidad `completion`; rechazar atributos remotos y nombres cloud.
 - **Consecuencia:** el servicio y modelo tienen que estar disponibles localmente;
   no se descargan modelos ni se usa nube al fallar.
-- **Evidencia:** [cliente](../../../Services/OllamaClient.cs),
-  [worker](../../../LangChain/worker.py).
+- **Evidencia:** [cliente](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/Services/OllamaClient.cs) (eliminado al quitar Ollama),
+  [worker](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/LangChain/worker.py) (eliminado al quitar Ollama).
 
 La dirección localhost por sí sola no prueba que un modelo sea local: algunos
 servidores locales pueden delegar a proveedores externos.
@@ -67,7 +67,7 @@ servidores locales pueden delegar a proveedores externos.
 - **Consecuencia:** añade dependencia de Python y arranque de proceso por consulta,
   pero evita un servidor HTTP Python y nuevas credenciales.
 - **Evidencia:** [requirements](../../../LangChain/requirements.txt),
-  [setup](../../../LangChain/setup.ps1), [worker](../../../LangChain/worker.py).
+  [setup](../../../LangChain/setup.ps1), [worker](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/LangChain/worker.py) (eliminado al quitar Ollama).
 
 LangChain facilita organizar y extender el flujo; no aumenta por sí mismo la
 inteligencia del modelo ni añade automáticamente OCR, memoria o embeddings.
@@ -90,7 +90,7 @@ inteligencia del modelo ni añade automáticamente OCR, memoria o embeddings.
 - **Consecuencia:** una respuesta inválida se bloquea; la interfaz identifica el motor real.
 - **Límite:** una cita válida demuestra pertenencia al contexto, no que todas las
   afirmaciones del texto estén respaldadas por ella.
-- **Evidencia:** [cliente](../../../Services/OllamaClient.cs),
+- **Evidencia:** [cliente](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/Services/OllamaClient.cs) (eliminado al quitar Ollama),
   [chat](../../../Components/Modules/AgentChat.razor).
 
 ## ADR-08. OpenCode opcional como motor del asistente
@@ -127,7 +127,7 @@ inteligencia del modelo ni añade automáticamente OCR, memoria o embeddings.
 - **Consecuencia:** no es posible reconstruir la conversación desde `AgentTraces`.
 - **Fallo de persistencia:** informar explícitamente; no simular registro exitoso.
 - **Evidencia:** [orquestador](../../../Services/LocalSearch.cs),
-  [pruebas Python](../../../LangChain/test_worker.py),
+  [pruebas Python](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/LangChain/test_worker.py) (eliminado al quitar Ollama),
   [pruebas .NET](../../../tests/Program.cs).
 
 ## ADR-11. UI conservada y estados explícitos

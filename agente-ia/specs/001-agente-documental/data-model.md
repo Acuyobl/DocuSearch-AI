@@ -5,7 +5,7 @@
 Fuentes de verdad: [Domain](../../../Models/Domain.cs),
 [AgentTrace](../../../Models/AgentTrace.cs),
 [AppDbContext](../../../Data/AppDbContext.cs) y
-[worker](../../../LangChain/worker.py). No todos los objetos de este documento son tablas.
+[worker](https://github.com/Acuyobl/DocuSearch-AI/blob/36f4a50692905be9e685c516ce7423b547c3085d/LangChain/worker.py) (eliminado al quitar Ollama). No todos los objetos de este documento son tablas.
 
 ## 1. Relaciones persistentes
 
