@@ -1,7 +1,7 @@
 # PROMPT MAESTRO — PRESENTACIÓN DOCUSEARCH AI
 
 > Copia todo el contenido de este documento y entrégalo a un agente de diseño/front-end.
-> El objetivo es reconstruir la presentación `presentacion-repositorio/presentacion.html`:
+> El objetivo es reconstruir la presentación `docs/presentacion/repositorio/presentacion.html`:
 > 12 diapositivas, capturas reales de la app, explicación sencilla y animaciones.
 
 ---
@@ -320,7 +320,7 @@ Reglas para las capturas:
 ## 12. ENTREGABLE
 
 ```text
-presentacion-repositorio/
+docs/presentacion/repositorio/
 ├─ presentacion.html
 ├─ README.md
 └─ assets/

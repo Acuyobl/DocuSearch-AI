@@ -41,6 +41,9 @@ Punto de partida: el [README del proyecto](../README.md). Plan de mejoras vigent
 
 [PRESENTACION.md](presentacion/PRESENTACION.md) · [presentacion.html](presentacion/presentacion.html) · [PDF](presentacion/presentacion.pdf) · [instrucciones](presentacion/presentacion-LEEME.md)
 
+- [Presentación del repositorio](presentacion/repositorio/README.md) ([presentacion.html](presentacion/repositorio/presentacion.html)): recorrido comercial animado.
+- [Demo ejecutiva](presentacion/demo-empresa/README.md) ([index.html](presentacion/demo-empresa/index.html)): recorrido narrado de once escenas con marca anonimizada.
+
 ## Archivo
 
 Material histórico que ya no describe el estado actual: [comparación con el prompt maestro RAG](archivo/COMPARACION-RAG-PROMPT-MAESTRO.md), los prompts originales del prototipo (`archivo/Prompt*.txt`) y el documento `archivo/Panel Ejecutivo de Control Documental.docx`.

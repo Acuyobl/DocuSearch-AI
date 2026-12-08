@@ -1,6 +1,6 @@
 ﻿# DocuSearch AI — Pregunta. Cita. Decide.
 
-Presentación web animada de **18 diapositivas más una despedida** (~15 min) sobre DocuSearch AI: un repositorio documental que responde preguntas en lenguaje natural con RAG, agentes, MCP y control de permisos.
+Presentación web animada de **12 diapositivas** sobre DocuSearch AI: un repositorio documental que responde preguntas en lenguaje natural con RAG, agentes, MCP y control de permisos.
 
 ## Abrirla
 
@@ -48,33 +48,20 @@ Las reglas `@media print` fuerzan una diapositiva por página.
 - Animaciones: transición entre diapositivas, entrada de capturas con recorte, burbujas, pasos, contadores y pregunta escrita en vivo en la diapositiva 5.
 - Se respeta `prefers-reduced-motion`.
 
-## Diapositivas
+## 12 diapositivas
 
 1. **Portada** — tus documentos tienen respuestas; captura real del asistente.
-2. **Problema** — la información está, pero la respuesta no.
-3. **La idea** — repositorio y conversación.
+2. **Problema** — la información está, pero la respuesta no; captura del buscador.
+3. **La idea** — repositorio y conversación, con capturas reales.
 4. **Cómo funciona** — sube, prepara, pregunta y comprueba.
 5. **Pregunta natural** — captura real y pregunta escrita en vivo.
-6. **RAG simple** — busca, lee y cita.
-7. **Recorrido RAG** — entiende, busca doble, ordena, redacta y verifica.
-8. **Calidad medida** — recall 0,667 → 0,767, MRR 0,342 → 0,631, precisión 0,105 → 0,346; motores y presupuesto de IA.
-9. **Agentes** — resumir, comparar, analizar y verificar.
-10. **Equipo de agentes** — AG-01, 02, 03, 04, 05, 06 y 10; 5 de 7 sin IA generativa.
-11. **MCP** — otras herramientas con los mismos permisos; diagrama animado.
-12. **MCP en detalle** — 4 herramientas de solo lectura, transportes y garantías del token.
-13. **MCP en uso** — ejemplo ilustrativo en OpenCode y casos por área.
-14. **Seguridad** — auditoría y administración.
-15. **Todo en una app** — panel, documentos, visor y carga.
-16. **Por qué DocuSearch** — comparación con un buscador y un chat de IA genérico.
-17. **Resultados** — 13 documentos, 99 páginas, 193 fragmentos, 4 herramientas MCP y checks.
-18. **Demo y cierre** — pregunta, cita y decide.
-19. **Despedida** — «Gracias.» (el contador muestra «Fin»).
-
-La numeración de las diapositivas es automática: al añadir o quitar una, se renumeran solas.
-
-Las métricas de la diapositiva 8 provienen de la evaluación del 28/11/2026 de la versión del RAG del PR #4
-(30 preguntas, acierto por página). Para que la demo en vivo coincida, ese PR debe estar fusionado y el
-servicio de reordenación (cross-encoder) en marcha.
+6. **RAG simple** — busca, lee y cita; captura de fuentes.
+7. **Agentes** — resumir, comparar, analizar y revisar.
+8. **MCP** — otras herramientas con los mismos permisos; diagrama animado.
+9. **Seguridad** — capturas de auditoría y administración.
+10. **Todo en una app** — galería de dashboard, documentos, visor y carga.
+11. **Resultados** — 13 documentos, 99 páginas, 123 fragmentos y pruebas reales.
+12. **Demo** — pregunta, cita y decisión; captura del visor.
 
 ## Imágenes
 
@@ -93,22 +80,15 @@ assets/observability.png
 assets/admin.png
 ```
 
-La zona superior derecha con el nombre del usuario fue difuminada. Además, la presentación usa copias anonimizadas donde las capturas originales mostraban datos personales:
-
-- `admin-anon.png`: nombres y correos de los usuarios pixelados.
-- `audit-anon.png`: columna de usuario pixelada.
-- `documents-anon.png`: autor con nombre de usuario pixelado.
-- `upload-anon.png`: URL interna pixelada.
-
-Los originales siguen en `assets/` pero la presentación no los usa.
+La zona superior derecha con el nombre del usuario fue difuminada. No se incluyen correos, credenciales ni secretos.
 
 ## Datos reales usados
 
 - 13 documentos en el repositorio de demostración.
 - 99 páginas preparadas.
-- 193 fragmentos recuperables (tras el reindexado con fragmentos de 300 tokens).
+- 123 fragmentos recuperables.
 - 4 herramientas MCP: `list_documents`, `search_documents`, `get_document_page`, `rag_query`.
-- Checks: 80 base, 128 RAG y 86 autenticación (código integrado, 28/11/2026).
+- Checks: 76 base, 120 RAG y 82 autenticación.
 - No se prometen métricas de negocio ni ahorros que no se hayan medido.
 
 ## Personalizar
@@ -116,16 +96,15 @@ Los originales siguen en `assets/` pero la presentación no los usa.
 - Colores y tipografía: variables CSS en `:root` dentro de `presentacion.html`.
 - Textos y métricas: directamente en las secciones `<section>`.
 - Notas del ponente: cada diapositiva tiene un `<aside class="notes">`.
-- Gráfico: datos `[80, 128, 86]` en `buildChart()`.
+- Gráfico: datos `[76, 120, 82]` en `initChart()`.
 - Capturas: reemplaza los archivos de `assets/` o cambia el atributo `src`.
 
 ## Archivos
 
 ```text
-presentacion-repositorio/
+docs/presentacion/repositorio/
 ├─ presentacion.html       # autocontenido (CSS y JS embebidos)
 ├─ README.md
 ├─ PROMPT-PRESENTACION.md  # prompt maestro para reconstruirla
-├─ presentacion.anterior.html / README.anterior.md  # versión previa (copia de seguridad)
 └─ assets/                 # capturas reales de la app
 ```
