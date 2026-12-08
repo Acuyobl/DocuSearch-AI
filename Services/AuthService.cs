@@ -5,7 +5,6 @@ using Document = DocuSearch.Models;
 using DocuSearch.Data;
 using DocuSearch.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
 namespace DocuSearch.Services;
@@ -69,11 +68,9 @@ public sealed class AuthOptions
 public sealed class AuthService(
     IDbContextFactory<AppDbContext> factory,
     IOptions<AuthOptions> options,
-    IMemoryCache cache,
-    LoginAttemptLimiter limiter,
+    LoginThrottle throttle,
     ILogger<AuthService> logger)
 {
-    private static string CacheKey(string email) => $"totp-step:{email.Trim().ToLowerInvariant()}";
 
     /// <summary>
     /// Valida correo + código TOTP. El código es de un solo uso: se rechaza reutilizar
@@ -81,7 +78,7 @@ public sealed class AuthService(
     /// </summary>
     public async Task<AppUser?> ValidateAsync(string email, string? code)
     {
-        if (limiter.IsLocked(email, out var lockedUntil))
+        if (await throttle.LockedUntilAsync(email) is { } lockedUntil)
         {
             logger.LogWarning("Inicio de sesión bloqueado temporalmente para {Email} hasta {Until}.", email, lockedUntil);
             return null;
@@ -90,7 +87,7 @@ public sealed class AuthService(
         var config = options.Value.Users.FirstOrDefault(u => string.Equals(u.Email, email?.Trim(), StringComparison.OrdinalIgnoreCase));
         if (config is null)
         {
-            limiter.RegisterFailure(email);
+            await throttle.RegisterFailureAsync(email);
             logger.LogWarning("Intento de inicio de sesión con un correo no autorizado: {Email}.", email);
             return null;
         }
@@ -99,31 +96,26 @@ public sealed class AuthService(
         var secret = options.Value.ResolveTotpSecret(config);
         if (string.IsNullOrWhiteSpace(secret))
         {
-            limiter.RegisterFailure(config.Email);
+            await throttle.RegisterFailureAsync(config.Email);
             logger.LogWarning("El usuario {Email} no tiene secreto TOTP configurado (Auth:TotpSecrets).", config.Email);
             return null;
         }
 
         if (!Totp.TryVerify(secret, code, DateTimeOffset.UtcNow, options.Value.TotpWindow, out var step))
         {
-            limiter.RegisterFailure(config.Email);
+            await throttle.RegisterFailureAsync(config.Email);
             logger.LogWarning("Código TOTP no válido para {Email}.", config.Email);
             return null;
         }
 
-        if (cache.TryGetValue(CacheKey(config.Email), out long previousStep) && step <= previousStep)
+        // Atómico en SQL: el mismo código no vale dos veces aunque llegue a instancias distintas.
+        if (!await throttle.TryUseTotpStepAsync(config.Email, step))
         {
-            limiter.RegisterFailure(config.Email);
+            await throttle.RegisterFailureAsync(config.Email);
             logger.LogWarning("Código TOTP reutilizado para {Email} (paso {Step}).", config.Email, step);
             return null;
         }
-        cache.Set(CacheKey(config.Email), step, new MemoryCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(
-                Totp.PeriodSeconds * (Math.Clamp(options.Value.TotpWindow, 0, 3) + 2)),
-            Size = 1
-        });
-        limiter.Reset(config.Email);
+        await throttle.ResetAsync(config.Email);
 
         var user = await EnsureUserAsync(config);
         logger.LogInformation("Inicio de sesión correcto de {Email} ({Role}).", user.Email, user.Role);

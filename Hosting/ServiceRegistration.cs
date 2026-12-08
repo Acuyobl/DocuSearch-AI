@@ -97,16 +97,14 @@ public static class ServiceRegistration
         builder.Services.AddDocuSearchOptionsValidation();
         builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
         builder.Services.AddScoped<AuthService>();
-        builder.Services.AddSingleton<LoginAttemptLimiter>();
+        builder.Services.AddScoped<LoginThrottle>();
         // Fábrica por ámbito: el interceptor de gobernanza necesita la sesión del circuito actual.
         builder.Services.AddScoped<GovernanceAuditInterceptor>();
         builder.Services.AddDbContextFactory<AppDbContext>((provider, options) =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("Documents")
                 ?? throw new InvalidOperationException("Falta ConnectionStrings:Documents."),
                 sql => sql.UseCompatibilityLevel(150))
-                .AddInterceptors(provider.GetRequiredService<GovernanceAuditInterceptor>())
-                .ConfigureWarnings(warnings => warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)),
-                ServiceLifetime.Scoped);
+                .AddInterceptors(provider.GetRequiredService<GovernanceAuditInterceptor>()), ServiceLifetime.Scoped);
         builder.Services.AddScoped<LocalSession>();
         builder.Services.Configure<GovernanceOptions>(builder.Configuration.GetSection("Governance"));
         builder.Services.AddScoped<ApprovalService>();

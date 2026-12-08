@@ -1027,60 +1027,8 @@ if (args.Contains("--audit"))
 
 if (args.Contains("--auth"))
 {
-    LoginAttemptLimiter NewLimiter() => new(new MemoryCache(new MemoryCacheOptions()),
-        Options.Create(new AuthOptions { MaxFailedAttempts = 3, LockoutMinutes = 1 }));
-
-    await Check("Bloqueo de login: funciona con MemoryCache SizeLimit", () => Sync(() =>
-    {
-        using var limitedCache = new MemoryCache(new MemoryCacheOptions { SizeLimit = 10 });
-        var limited = new LoginAttemptLimiter(limitedCache,
-            Options.Create(new AuthOptions { MaxFailedAttempts = 3, LockoutMinutes = 1 }));
-        limited.RegisterFailure("size-limit@example.test");
-        limited.RegisterFailure("size-limit@example.test");
-        limited.RegisterFailure("size-limit@example.test");
-        Assert(limited.IsLocked("size-limit@example.test", out _));
-    }));
-
-    await Check("Bloqueo de login: tres fallos bloquean la cuenta", () => Sync(() =>
-    {
-        var limiter = NewLimiter();
-        limiter.RegisterFailure("user@example.test");
-        limiter.RegisterFailure("user@example.test");
-        Assert(!limiter.IsLocked("user@example.test", out _));
-        limiter.RegisterFailure("user@example.test");
-        Assert(limiter.IsLocked("user@example.test", out var until) && until > DateTimeOffset.UtcNow);
-    }));
-    await Check("Bloqueo de login: dos fallos no bloquean", () => Sync(() =>
-    {
-        var limiter = NewLimiter();
-        limiter.RegisterFailure("user2@example.test");
-        limiter.RegisterFailure("user2@example.test");
-        Assert(!limiter.IsLocked("user2@example.test", out _));
-    }));
-    await Check("Bloqueo de login: cuentas distintas no se contaminan", () => Sync(() =>
-    {
-        var limiter = NewLimiter();
-        limiter.RegisterFailure("a@example.test");
-        limiter.RegisterFailure("a@example.test");
-        limiter.RegisterFailure("a@example.test");
-        Assert(limiter.IsLocked("a@example.test", out _) && !limiter.IsLocked("b@example.test", out _));
-    }));
-    await Check("Bloqueo de login: un éxito reinicia el contador", () => Sync(() =>
-    {
-        var limiter = NewLimiter();
-        limiter.RegisterFailure("reset@example.test");
-        limiter.RegisterFailure("reset@example.test");
-        limiter.Reset("reset@example.test");
-        limiter.RegisterFailure("reset@example.test");
-        Assert(!limiter.IsLocked("reset@example.test", out _));
-    }));
-    await Check("Bloqueo de login: correo vacío no bloquea", () => Sync(() =>
-    {
-        var limiter = NewLimiter();
-        limiter.RegisterFailure("");
-        limiter.RegisterFailure(null);
-        Assert(!limiter.IsLocked("", out _) && !limiter.IsLocked(null, out _));
-    }));
+    // El bloqueo y el anti-replay viven en SQL Server (LoginThrottle): sus pruebas están en --database.
+    Console.WriteLine("INFO Bloqueo de login y anti-replay TOTP: se prueban en --database.");
 }
 
 if (args.Contains("--rag"))
@@ -1995,9 +1943,7 @@ if (args.Contains("--database"))
     var settings = new SqlConnectionStringBuilder(connection);
     if (!settings.InitialCatalog.EndsWith("_tests", StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("Las pruebas de integración requieren una base con sufijo _tests.");
-    // Igual que Program.cs: dbo.AppSettings se crea con SQL idempotente en DatabaseSetup, no con una migración.
-    var factory = new TestFactory(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection, sql => sql.UseCompatibilityLevel(150))
-        .ConfigureWarnings(warnings => warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)).Options);
+    var factory = new TestFactory(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(connection, sql => sql.UseCompatibilityLevel(150)).Options);
     var session = Session();
     var service = new DocumentService(factory, session, processor);
     using var offlineHttp = new HttpClient();
@@ -2106,6 +2052,64 @@ if (args.Contains("--database"))
             Assert(readable.Count < full.Documents.Count, "El escenario debe tener documentos no legibles para el consultor.");
         }
         finally { await service.SwitchProfileAsync(admin.Id); }
+    });
+    LoginThrottle Throttle() => new(factory, Options.Create(new AuthOptions { MaxFailedAttempts = 3, LockoutMinutes = 1 }));
+    string RunEmail(string name) => $"{name}-{Guid.NewGuid():N}@example.test";
+    await Check("SQL Server: bloqueo de login compartido entre instancias", async () =>
+    {
+        var (one, two) = (Throttle(), Throttle());
+        var user = RunEmail("lock");
+        await one.RegisterFailureAsync(user);
+        await two.RegisterFailureAsync(user.ToUpperInvariant());
+        Assert(await one.LockedUntilAsync(user) is null, "Dos fallos no bloquean.");
+        await one.RegisterFailureAsync($"  {user} ");
+        Assert(await two.LockedUntilAsync(user) is { } until && until > DateTimeOffset.UtcNow,
+            "El tercer fallo, contado entre dos instancias y sin distinguir mayúsculas ni espacios, bloquea en ambas.");
+        Assert(await one.LockedUntilAsync(RunEmail("otro")) is null, "Otra cuenta no queda bloqueada.");
+
+        var reset = RunEmail("reset");
+        await one.RegisterFailureAsync(reset);
+        await one.RegisterFailureAsync(reset);
+        await two.ResetAsync(reset);
+        await one.RegisterFailureAsync(reset);
+        Assert(await one.LockedUntilAsync(reset) is null, "Un éxito reinicia el contador.");
+
+        await one.RegisterFailureAsync("");
+        await one.RegisterFailureAsync(null);
+        Assert(await one.LockedUntilAsync("") is null && await one.LockedUntilAsync(null) is null, "Correo vacío no bloquea.");
+    });
+    await Check("SQL Server: fallos concurrentes no se pierden", async () =>
+    {
+        var user = RunEmail("burst");
+        await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => Throttle().RegisterFailureAsync(user)));
+        await using var db = await factory.CreateDbContextAsync();
+        var failures = await db.AuthThrottles.Where(row => row.Email == user).Select(row => row.Failures).SingleAsync();
+        Assert(failures == 20, $"Se esperaban 20 fallos y hay {failures}.");
+    });
+    await Check("SQL Server: un código TOTP no vale dos veces aunque llegue a instancias distintas", async () =>
+    {
+        var user = RunEmail("totp");
+        var step = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / Totp.PeriodSeconds;
+        Assert(await Throttle().TryUseTotpStepAsync(user, step), "El primer uso se acepta.");
+        Assert(!await Throttle().TryUseTotpStepAsync(user.ToUpperInvariant(), step), "El mismo paso en otra instancia se rechaza.");
+        Assert(!await Throttle().TryUseTotpStepAsync(user, step - 1), "Un paso anterior se rechaza.");
+        Assert(await Throttle().TryUseTotpStepAsync(user, step + 1), "El paso siguiente se acepta.");
+
+        var race = RunEmail("race");
+        var results = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Throttle().TryUseTotpStepAsync(race, step)));
+        Assert(results.Count(accepted => accepted) == 1, $"Con 12 intentos simultáneos se aceptaron {results.Count(r => r)}.");
+    });
+    await Check("SQL Server: las filas caducadas del bloqueo se purgan", async () =>
+    {
+        var stale = RunEmail("stale");
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            db.AuthThrottles.Add(new AuthThrottle { Email = stale, ExpiresUtc = DateTimeOffset.UtcNow.AddMinutes(-5) });
+            await db.SaveChangesAsync();
+        }
+        await Throttle().RegisterFailureAsync(RunEmail("trigger"));
+        await using var check = await factory.CreateDbContextAsync();
+        Assert(!await check.AuthThrottles.AnyAsync(row => row.Email == stale), "La fila caducada sigue en la tabla.");
     });
     await Check("SQL Server: las políticas de la API usan el usuario activo de la base, no la cookie", async () =>
     {

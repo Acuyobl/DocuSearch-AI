@@ -109,6 +109,21 @@ public sealed class AppSetting
     [MaxLength(254)] public string UpdatedBy { get; set; } = "";
 }
 
+/// <summary>
+/// Estado de inicio de sesión por correo compartido entre instancias: último paso TOTP aceptado
+/// (anti-replay) y bloqueo por intentos fallidos. Lo gestiona <c>LoginThrottle</c> con sentencias
+/// SQL atómicas; las filas caducadas se borran solas.
+/// </summary>
+public sealed class AuthThrottle
+{
+    [Key, MaxLength(254)] public string Email { get; set; } = "";
+    public long LastTotpStep { get; set; }
+    public int Failures { get; set; }
+    public DateTimeOffset FailureWindowUntilUtc { get; set; }
+    public DateTimeOffset? LockedUntilUtc { get; set; }
+    public DateTimeOffset ExpiresUtc { get; set; }
+}
+
 public sealed class AppUser
 {
     [Required, Key, MaxLength(100)] public string Id { get; set; } = Catalog.NewId();

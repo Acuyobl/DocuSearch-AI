@@ -21,6 +21,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<RagChunkRecord> RagChunks => Set<RagChunkRecord>();
     public DbSet<McpApiToken> McpApiTokens => Set<McpApiToken>();
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<AuthThrottle> AuthThrottles => Set<AuthThrottle>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -85,6 +86,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         model.Entity<AiBudgetIncident>().HasIndex(item => new { item.Period, item.Kind }).IsUnique();
         model.Entity<AppSetting>().ToTable("AppSettings");
         model.Entity<AppSetting>().HasKey(setting => setting.Key);
+        model.Entity<AuthThrottle>().ToTable("AuthThrottles");
+        model.Entity<AuthThrottle>().HasIndex(row => row.ExpiresUtc);
         model.Entity<McpApiToken>().ToTable("McpApiTokens");
         model.Entity<McpApiToken>().HasIndex(token => token.TokenHash).IsUnique();
         model.Entity<McpApiToken>().HasIndex(token => new { token.UserId, token.RevokedUtc });

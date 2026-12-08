@@ -107,6 +107,8 @@ Atención: si algún código modifica la lista devuelta sin reasignarla, ese cam
 - **No** fijar `SizeLimit` en `AddMemoryCache`: todas las entradas ya caducan, y con un límite global una inundación de entradas (p. ej. conversaciones) impediría registrar el anti-replay TOTP o el bloqueo de cuenta, que comparten esa caché.
 - Antes de escalar: `IDistributedCache` sobre SQL Server (`Microsoft.Extensions.Caching.SqlServer`, sin infraestructura nueva) para el anti-replay TOTP y el bloqueo por cuenta. Blazor Server necesita además sesiones *sticky* en el balanceador.
 
+**Estado (08/12/2026):** anti-replay TOTP y bloqueo por cuenta compartidos en SQL Server (tabla `AuthThrottles`, servicio `LoginThrottle`). No se usó `IDistributedCache` porque solo ofrece leer y escribir por separado: dos instancias podían aceptar el mismo código a la vez. Cada operación es una única sentencia atómica (`UPDATE … WHERE LastTotpStep < @paso`, contador con `CASE`) y las filas caducadas se purgan. Verificado con dos instancias reales: el código aceptado en una se rechaza en la otra y los fallos de ambas suman para el bloqueo. Siguen siendo por instancia, sin impacto de seguridad: el rate limit por IP del login, la conversación del asistente y los circuit breakers. La misma migración crea `AppSettings` (antes sin migración), así que la app ya no ignora `PendingModelChangesWarning`.
+
 ### D6 — Autorización manual repetida (P1)
 
 > **Estado (fase 3):** hecho. Políticas `Admin`/`Auditor` contra el usuario activo en la base y filtro `RequireSession`. Corrigió además que `/api/mcp/tokens` no comprobaba si el usuario seguía activo.
