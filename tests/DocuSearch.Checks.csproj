@@ -7,6 +7,11 @@
     <UseAppHost>false</UseAppHost>
   </PropertyGroup>
   <ItemGroup>
+    <!-- El proyecto xUnit vive dentro de tests/ y no debe compilarse con los checks. -->
+    <Compile Remove="DocuSearch.Tests\**" />
+    <None Remove="DocuSearch.Tests\**" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\DocuSearch.csproj" />
   </ItemGroup>
 </Project>

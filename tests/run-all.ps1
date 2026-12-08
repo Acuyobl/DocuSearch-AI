@@ -10,11 +10,15 @@ $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'DocuSearch.Checks.csproj'
 $failed = [System.Collections.Generic.List[string]]::new()
 
-# --all agrupa las suites deterministas (base, verificador, inspector, catalogador, auditor,
-# login, RAG, LangGraph, MCP, gobernanza y consumo de IA) en una sola ejecución.
+# --all agrupa las suites deterministas que siguen en tests/Program.cs (base, login, RAG,
+# LangGraph, MCP, gobernanza y consumo de IA) en una sola ejecución.
 Write-Host "`n=== Suites deterministas (--all) ===" -ForegroundColor Cyan
 & dotnet run --project $project -c Debug -- --all
 if ($LASTEXITCODE -ne 0) { $failed.Add('Suites deterministas (--all)') }
+
+Write-Host "`n=== Pruebas xUnit ===" -ForegroundColor Cyan
+& dotnet test --project (Join-Path $PSScriptRoot 'DocuSearch.Tests\DocuSearch.Tests.csproj') -c Debug
+if ($LASTEXITCODE -ne 0) { $failed.Add('xUnit') }
 
 if ($IncludeDatabase) {
     if ([string]::IsNullOrWhiteSpace($env:DOCUSEARCH_TEST_CONNECTION)) {

@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuSearch.Checks", "tests\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuSearch.Mcp", "DocuSearch.Mcp\DocuSearch.Mcp.csproj", "{98FDCB77-029D-4E35-89B7-BA5BDDAC6978}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DocuSearch.Tests", "tests\DocuSearch.Tests\DocuSearch.Tests.csproj", "{77684736-42B7-49DB-875E-B11E620A92E4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,11 +59,24 @@ Global
 		{98FDCB77-029D-4E35-89B7-BA5BDDAC6978}.Release|x64.Build.0 = Release|Any CPU
 		{98FDCB77-029D-4E35-89B7-BA5BDDAC6978}.Release|x86.ActiveCfg = Release|Any CPU
 		{98FDCB77-029D-4E35-89B7-BA5BDDAC6978}.Release|x86.Build.0 = Release|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Debug|x64.Build.0 = Debug|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Debug|x86.Build.0 = Debug|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Release|x64.ActiveCfg = Release|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Release|x64.Build.0 = Release|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Release|x86.ActiveCfg = Release|Any CPU
+		{77684736-42B7-49DB-875E-B11E620A92E4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{53749F69-6188-459B-B0BD-3139735B76DD} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{77684736-42B7-49DB-875E-B11E620A92E4} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

@@ -38,9 +38,38 @@ jobs:
       - name: Compilar checks en Debug
         run: dotnet build tests/DocuSearch.Checks.csproj --no-restore -c Debug
 
-      # --all ejecuta las 11 suites deterministas en un solo proceso (antes, 11 invocaciones).
+      # --all ejecuta las suites deterministas que aún no están en xUnit en un solo proceso.
       - name: Ejecutar checks deterministas
         run: dotnet run --project tests/DocuSearch.Checks.csproj -c Debug --no-build -- --all
+
+      # xUnit (Microsoft.Testing.Platform, ver global.json) con cobertura en formato Cobertura.
+      # Los checks se migran aquí por grupos; de momento, los agentes deterministas.
+      - name: Ejecutar pruebas xUnit con cobertura
+        run: >-
+          dotnet test --project tests/DocuSearch.Tests/DocuSearch.Tests.csproj -c Release --no-build
+          --results-directory TestResults --coverage --coverage-output-format cobertura
+          --coverage-output coverage.cobertura.xml
+
+      - name: Resumen de cobertura
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          try:
+              root = ET.parse("TestResults/coverage.cobertura.xml").getroot()
+              print(f"Cobertura de líneas (xUnit): **{float(root.get('line-rate')) * 100:.1f} %**")
+          except (OSError, ET.ParseError):
+              print("No se generó el informe de cobertura.")
+          PY
+
+      - name: Publicar informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-xunit
+          path: TestResults/coverage.cobertura.xml
+          if-no-files-found: warn
 
       # Verificación de higiene: los secretos TOTP viven en user-secrets, nunca en el repositorio.
       - name: Verificar que no haya secretos TOTP versionados

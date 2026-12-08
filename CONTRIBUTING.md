@@ -28,8 +28,13 @@ La cadena de conexión y el arranque se detallan en el [README](README.md).
 ## Ejecutar los checks
 
 ```powershell
-dotnet run --project tests/DocuSearch.Checks.csproj -- --all   # todas las suites deterministas
+dotnet run --project tests/DocuSearch.Checks.csproj -- --all   # checks deterministas
+dotnet test --project tests/DocuSearch.Tests                     # pruebas xUnit
 ```
+
+Las pruebas nuevas van en xUnit (`tests/DocuSearch.Tests`). Los checks de `tests/Program.cs`
+se migran por grupos: cuando toques uno, muévelo a xUnit en el mismo PR. Cobertura local:
+`dotnet test --project tests/DocuSearch.Tests --coverage --coverage-output-format cobertura`.
 
 Los checks de integración con SQL Server requieren `--database` y una base
 exclusiva terminada en `_tests`:
@@ -39,7 +44,8 @@ $env:DOCUSEARCH_TEST_CONNECTION = "Server=...;Database=DocuSearch_tests;..."
 dotnet run --project tests/DocuSearch.Checks.csproj -- --database
 ```
 
-En CI se ejecutan `--all` (Windows), `--database` contra un contenedor SQL Server
+En CI se ejecutan `--all` y xUnit con cobertura (Windows; el informe queda como artefacto
+`cobertura-xunit`), `--database` contra un contenedor SQL Server
 (Linux) y `pytest` de `LangChain/`. Quedan fuera `tests/mcp`, Playwright (`tests/e2e`)
 y `--opencode`, porque necesitan la app arrancada, credenciales o un servidor OpenCode.
 
