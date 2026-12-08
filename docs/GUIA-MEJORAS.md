@@ -47,6 +47,8 @@ Separar la «instantánea de pantalla» de la «consulta de permisos»:
 
 **Criterio de aceptación:** con 1.000 documentos de 20 páginas, una pregunta no materializa más de `TopK` documentos completos (medir con el `Stopwatch` que ya registra `AgentTrace.DurationMs`).
 
+**Estado (08/12/2026):** hecho en `RagQueryService`. La consulta parte de `LoadMetadataAsync` (sin `PagesJson` ni `NotesJson`) y carga con `LoadPagesAsync` solo el texto de los documentos que encuentra o elige; la revalidación final relee solo los citados. Si un documento deja de ser legible durante la consulta, el resultado es `access_denied`. Quedan dos excepciones: el respaldo léxico sin embeddings carga el texto de todo su ámbito, y `WorkspaceState` (la interfaz) sigue usando la instantánea completa por circuito.
+
 ### D2 — Búsqueda vectorial SQL por fuerza bruta (P0)
 
 **Evidencia:** [`SqlRagVectorStore.QueryAsync`](../Services/Rag/SqlRagVectorStore.cs#L55) trae a memoria todos los fragmentos de los documentos legibles (texto **y** vector), y calcula el coseno en C# con `double`.

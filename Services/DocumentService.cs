@@ -111,6 +111,52 @@ public sealed class DocumentService(IDbContextFactory<AppDbContext> factory, Loc
         return new(actor, documents, [], [], []);
     }
 
+    /// <summary>
+    /// Actor y documentos legibles <b>sin texto</b>: PagesJson y NotesJson llegan como "[]".
+    /// Para el RAG, que elige documentos por metadatos y vectores y solo necesita el texto de
+    /// los ganadores (ver <see cref="LoadPagesAsync"/>). No usar si el llamador lee Pages o Notes.
+    /// </summary>
+    public async Task<AppSnapshot> LoadMetadataAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        var actor = await ActorAsync(db);
+        var documents = await Readable(db, actor).AsNoTracking()
+            .OrderByDescending(d => d.UploadDate)
+            .Select(d => new DocumentItem
+            {
+                Id = d.Id, InternalCode = d.InternalCode, Title = d.Title, Author = d.Author,
+                Department = d.Department, Category = d.Category, UploadDate = d.UploadDate,
+                Version = d.Version, Confidentiality = d.Confidentiality, OcrStatus = d.OcrStatus,
+                Sha256Hash = d.Sha256Hash, FileSizeBytes = d.FileSizeBytes, PageCount = d.PageCount,
+                ExecutiveSummary = d.ExecutiveSummary, Keywords = d.Keywords, Tags = d.Tags,
+                HasOriginal = d.HasOriginal, ViewsCount = d.ViewsCount, DownloadsCount = d.DownloadsCount
+            })
+            .ToListAsync(cancellationToken);
+        return new(actor, documents, [], [], []);
+    }
+
+    /// <summary>
+    /// PagesJson de los documentos indicados que el actor actual sigue pudiendo leer, por id.
+    /// Los que ya no son legibles (o no existen) no aparecen en el resultado.
+    /// </summary>
+    public async Task<Dictionary<string, string>> LoadPagesAsync(IEnumerable<string> ids, CancellationToken cancellationToken = default)
+    {
+        var idList = ids.Distinct(StringComparer.Ordinal).ToList();
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (idList.Count == 0) return result;
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        var actor = await ActorAsync(db);
+        foreach (var batch in idList.Chunk(100))
+        {
+            var rows = await Readable(db, actor).AsNoTracking()
+                .Where(d => batch.Contains(d.Id))
+                .Select(d => new { d.Id, d.PagesJson })
+                .ToListAsync(cancellationToken);
+            foreach (var row in rows) result[row.Id] = row.PagesJson;
+        }
+        return result;
+    }
+
     private static async Task AttachPageVectorsAsync(AppDbContext db, List<DocumentItem> documents)
     {
         var embeddings = new List<PageEmbedding>();

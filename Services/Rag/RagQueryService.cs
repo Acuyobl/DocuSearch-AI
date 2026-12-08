@@ -67,16 +67,13 @@ public sealed class RagQueryService(
         {
             var response = await AnswerAsync(question, generate, trace, timer, hint, cancellationToken);
             if (!await StillAuthorizedAsync(response.Sources, cancellationToken))
+                response = AccessDenied(timer);
+            trace.Status = response.Outcome switch
             {
-                response = new RagQueryResponse(
-                    "No se muestran resultados: tu acceso a una de las fuentes cambió durante la consulta.",
-                    [], "acceso-denegado", timer.ElapsedMilliseconds, RagOutcome.AccessDenied);
-                trace.Status = "access_denied";
-            }
-            else
-            {
-                trace.Status = response.Outcome == RagOutcome.NoCoverage ? "no_sources" : "success";
-            }
+                RagOutcome.AccessDenied => "access_denied",
+                RagOutcome.NoCoverage => "no_sources",
+                _ => "success"
+            };
             if (response.Outcome == RagOutcome.VerificationFailed) trace.ErrorCode = "verification_failed";
             await LogAsync(question, response);
             return response;
@@ -97,9 +94,10 @@ public sealed class RagQueryService(
     private async Task<RagQueryResponse> AnswerAsync(string question, bool generate, AgentTrace trace,
         Stopwatch timer, ConversationHint? hint, CancellationToken cancellationToken)
     {
-        // El RAG solo necesita el actor y los documentos legibles: los fragmentos y sus vectores
-        // los aporta el VectorStore, no los vectores por página ni el directorio de la instantánea.
-        var snapshot = await documents.LoadAsync(SnapshotParts.None);
+        // Solo metadatos de los documentos legibles: los fragmentos y sus vectores los aporta el
+        // VectorStore, y el texto de las páginas se carga después, solo de los documentos que se leen.
+        var snapshot = await documents.LoadMetadataAsync(cancellationToken);
+        var loaded = new HashSet<string>(StringComparer.Ordinal);
         var retrievalQuery = hint?.RetrievalQuery ?? question;
         retrievalQuery = QueryCorrector.Correct(retrievalQuery, snapshot.Documents);
         float[]? queryVector = null;
@@ -118,7 +116,7 @@ public sealed class RagQueryService(
         // «Resumen», «análisis», «compara…»: síntesis en lenguaje natural de uno o varios documentos.
         var intent = DocumentSynthesis.Detect(question);
         if (intent.Style != AnswerStyle.Default &&
-            await SynthesizeAsync(intent, snapshot, retrievalQuery, queryVector, generationQuestion, generate, trace, timer, hint, cancellationToken)
+            await SynthesizeAsync(intent, snapshot, loaded, retrievalQuery, queryVector, generationQuestion, generate, trace, timer, hint, cancellationToken)
                 is { } synthesis)
             return synthesis;
 
@@ -126,15 +124,17 @@ public sealed class RagQueryService(
         // Pregunta de seguimiento: primero se busca en el expediente del que se venía hablando.
         if (hint?.FocusDocumentCode is { } focusCode &&
             snapshot.Documents.FirstOrDefault(document => document.InternalCode.Equals(focusCode, StringComparison.OrdinalIgnoreCase)) is { } focus)
-            hits = await RetrieveAsync(retrievalQuery, queryVector, [focus.Id], snapshot, cancellationToken);
+            hits = await RetrieveAsync(retrievalQuery, queryVector, [focus.Id], snapshot, loaded, cancellationToken);
         if (hits.Count == 0)
             hits = await RetrieveAsync(retrievalQuery, queryVector,
-                snapshot.Documents.Select(document => document.Id).ToArray(), snapshot, cancellationToken);
+                snapshot.Documents.Select(document => document.Id).ToArray(), snapshot, loaded, cancellationToken);
         if (hits.Count == 0)
             return new RagQueryResponse(
                 "No hay fuentes suficientes para responder. No se ha consultado ningún servicio externo.",
                 [], NoCoverageEngine, timer.ElapsedMilliseconds, RagOutcome.NoCoverage);
 
+        if (!await LoadPagesAsync(snapshot, loaded, hits.Select(hit => hit.Chunk.DocumentId), cancellationToken))
+            return AccessDenied(timer);
         var sourcePairs = new List<(SearchHit Hit, RagChunk Chunk, double Score)>();
         foreach (var hit in hits)
         {
@@ -190,14 +190,16 @@ public sealed class RagQueryService(
     /// respondiendo con LocalSearch; así no se cae al agente local por una credencial.
     /// </summary>
     private async Task<IReadOnlyList<RagHit>> RetrieveAsync(string query, float[]? queryVector,
-        IReadOnlyCollection<string> documentIds, AppSnapshot snapshot, CancellationToken cancellationToken)
+        IReadOnlyCollection<string> documentIds, AppSnapshot snapshot, HashSet<string> loaded, CancellationToken cancellationToken)
     {
         if (queryVector is not null)
             return await retriever.RetrieveAsync(query, queryVector, documentIds, cancellationToken);
+        // Respaldo léxico (sin embeddings): necesita el texto de todos los documentos del ámbito.
         var allowed = documentIds.ToHashSet(StringComparer.Ordinal);
+        // Si alguno dejó de ser legible se queda sin páginas y LocalSearch no lo encuentra.
+        await LoadPagesAsync(snapshot, loaded, allowed, cancellationToken);
         var topK = Math.Clamp(options?.Value.TopK ?? 8, 1, 50);
-        return LocalSearch.Search(snapshot.Documents, query, exact: false, minimum: 1)
-            .Where(hit => allowed.Contains(hit.Document.Id))
+        return LocalSearch.Search(snapshot.Documents.Where(document => allowed.Contains(document.Id)), query, exact: false, minimum: 1)
             .Take(topK)
             .Select(hit =>
             {
@@ -211,7 +213,7 @@ public sealed class RagQueryService(
             .ToList();
     }
 
-    private async Task<RagQueryResponse?> SynthesizeAsync(AnswerIntent intent, AppSnapshot snapshot, string retrievalQuery,
+    private async Task<RagQueryResponse?> SynthesizeAsync(AnswerIntent intent, AppSnapshot snapshot, HashSet<string> loaded, string retrievalQuery,
         float[]? queryVector, string generationQuestion, bool generate, AgentTrace trace, Stopwatch timer,
         ConversationHint? hint, CancellationToken cancellationToken)
     {
@@ -245,10 +247,10 @@ public sealed class RagQueryService(
             targets.Add(focus);
 
         if (targets.Count > 0 && !intent.Bare)
-            Remember(await RetrieveAsync(searchQuery, searchVector, targets.Select(document => document.Id).ToArray(), snapshot, cancellationToken));
+            Remember(await RetrieveAsync(searchQuery, searchVector, targets.Select(document => document.Id).ToArray(), snapshot, loaded, cancellationToken));
         else if (targets.Count == 0 && !intent.Bare)
         {
-            var hits = await RetrieveAsync(searchQuery, searchVector, readable.Select(document => document.Id).ToArray(), snapshot, cancellationToken);
+            var hits = await RetrieveAsync(searchQuery, searchVector, readable.Select(document => document.Id).ToArray(), snapshot, loaded, cancellationToken);
             Remember(hits);
             var ranked = DocumentSynthesis.RankDocuments(hits,
                 intent.MultiDocument ? DocumentSynthesis.MaxDocuments : 3,
@@ -293,13 +295,15 @@ public sealed class RagQueryService(
                             ex.GetType().Name);
                     }
                 }
-                var related = await RetrieveAsync(seedText, seedVector, others, snapshot, cancellationToken);
+                var related = await RetrieveAsync(seedText, seedVector, others, snapshot, loaded, cancellationToken);
                 Remember(related);
                 targets.AddRange(DocumentSynthesis.RankDocuments(related, DocumentSynthesis.MaxDocuments - targets.Count, 0.75)
                     .Select(id => readable.First(document => document.Id == id)));
             }
         }
 
+        if (!await LoadPagesAsync(snapshot, loaded, targets.Select(document => document.Id), cancellationToken))
+            return AccessDenied(timer);
         var sources = DocumentSynthesis.SelectSources(targets, hitsByDocument);
         if (sources.Count == 0) return null;
         targets = targets.Where(document => sources.Any(source => source.Document.Id == document.Id)).ToList();
@@ -329,6 +333,26 @@ public sealed class RagQueryService(
             source.PageNumber, 0, source.Score / 100d, source.Snippet)).ToList();
         return new RagQueryResponse(answer.Text, citations, answer.Provider, timer.ElapsedMilliseconds, outcome);
     }
+
+    /// <summary>
+    /// Rellena PagesJson de los documentos de la instantánea (cargada sin texto) que aún no lo tengan.
+    /// Devuelve false si alguno dejó de ser legible desde la primera carga: ese documento se queda
+    /// sin páginas, así que tampoco podría aportar fuentes ni superar la verificación.
+    /// </summary>
+    private async Task<bool> LoadPagesAsync(AppSnapshot snapshot, HashSet<string> loaded, IEnumerable<string> ids,
+        CancellationToken cancellationToken)
+    {
+        var missing = ids.Where(loaded.Add).ToList();
+        if (missing.Count == 0) return true;
+        var pages = await documents.LoadPagesAsync(missing, cancellationToken);
+        foreach (var document in snapshot.Documents)
+            if (pages.TryGetValue(document.Id, out var json)) document.PagesJson = json;
+        return pages.Count == missing.Count;
+    }
+
+    private static RagQueryResponse AccessDenied(Stopwatch timer) => new(
+        "No se muestran resultados: tu acceso a una de las fuentes cambió durante la consulta.",
+        [], "acceso-denegado", timer.ElapsedMilliseconds, RagOutcome.AccessDenied);
 
     private async Task<bool> StillAuthorizedAsync(IReadOnlyList<RagCitation> sources, CancellationToken cancellationToken)
     {

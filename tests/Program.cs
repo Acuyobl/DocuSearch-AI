@@ -2063,6 +2063,32 @@ if (args.Contains("--database"))
         }
         finally { await service.SwitchProfileAsync(admin.Id); }
     });
+    await Check("SQL Server: metadatos sin texto y páginas bajo demanda respetan permisos", async () =>
+    {
+        var full = await service.LoadAsync();
+        var meta = await service.LoadMetadataAsync();
+        Assert(meta.Documents.Select(d => d.Id).SequenceEqual(full.Documents.Select(d => d.Id)), "Mismos documentos y orden.");
+        Assert(meta.Documents.All(d => d.Pages.Count == 0 && d.Notes.Count == 0), "Los metadatos no traen texto ni notas.");
+        var withText = full.Documents.First(d => d.Pages.Count > 0);
+        var metaItem = meta.Documents.Single(d => d.Id == withText.Id);
+        Assert(metaItem.Title == withText.Title && metaItem.Keywords.SequenceEqual(withText.Keywords)
+            && metaItem.Confidentiality == withText.Confidentiality && metaItem.ExecutiveSummary == withText.ExecutiveSummary,
+            "Los metadatos coinciden con la instantánea completa.");
+
+        var pages = await service.LoadPagesAsync(full.Documents.Select(d => d.Id));
+        Assert(pages.Count == full.Documents.Count && pages[withText.Id] == withText.PagesJson, "El administrador recibe el texto de todos.");
+        Assert((await service.LoadPagesAsync([])).Count == 0, "Sin ids no consulta nada.");
+
+        await service.SwitchProfileAsync(consultant.Id);
+        try
+        {
+            var readable = (await service.LoadMetadataAsync()).Documents.Select(d => d.Id).ToHashSet();
+            var asConsultant = await service.LoadPagesAsync(full.Documents.Select(d => d.Id));
+            Assert(readable.Count < full.Documents.Count, "El escenario debe tener documentos no legibles para el consultor.");
+            Assert(asConsultant.Keys.ToHashSet().SetEquals(readable), "El consultor solo recibe el texto de lo que puede leer.");
+        }
+        finally { await service.SwitchProfileAsync(admin.Id); }
+    });
     await Check("SQL Server + RAG: la revalidación final bloquea fuentes revocadas durante la consulta", async () =>
     {
         var full = await service.LoadAsync();
