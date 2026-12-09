@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Demo ejecutivo de la solución: agentes, búsqueda con fuentes y control documental.">
+  <meta name="description" content="Demo ejecutivo de la solución: LLM, RAG, agentes, MCP, búsqueda con fuentes y control documental.">
   <title>Búsqueda documental — Demo para la empresa</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b2426%27/%3E%3Cpath d=%27M10 7h9l5 5v13H10zM19 7v6h6M13 17h9M13 21h7%27 fill=%27none%27 stroke=%27%23ef6a4d%27 stroke-width=%272%27/%3E%3C/svg%3E">
   <link rel="stylesheet" href="demo.css">
@@ -24,15 +24,22 @@
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-agent" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3V1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h10M5 18h7" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-chunk" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="8" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="13" width="8" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="8" height="7" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-vector" viewBox="0 0 24 24"><circle cx="6" cy="17" r="1.6" fill="currentColor"/><circle cx="9" cy="8" r="1.6" fill="currentColor"/><circle cx="17" cy="6" r="1.6" fill="currentColor"/><circle cx="18" cy="16" r="1.6" fill="currentColor"/><path d="M3 21 21 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></symbol>
+    <symbol id="i-index" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
   </svg>
 
   <div class="demo" id="demo">
+    <canvas class="bg-net" id="bg-net" aria-hidden="true"></canvas>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
     <header class="masthead">
       <a class="wordmark" href="#top" aria-label="Archivo documental">
         <span class="wordmark-mark"><svg><use href="#i-doc"></use></svg></span>
         <span><strong>Archivo documental</strong><small>Demo para la empresa</small></span>
       </a>
-      <p class="audience"><b>La memoria documental de la empresa</b> · recorrido guiado de 4 minutos</p>
+      <p class="audience"><b>La memoria documental de la empresa</b> · recorrido guiado de unos 9 minutos</p>
       <div class="masthead-actions">
         <button class="icon-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -42,46 +49,57 @@
 
     <div class="shell" id="top">
       <aside class="rail" aria-label="Capítulos del demo">
-        <p class="rail-kicker">Recorrido</p>
         <nav class="chapters">
+          <p class="chapter-group">El contexto</p>
           <button class="chapter is-active" type="button" data-go="0"><span class="chapter-num">00</span><span class="chapter-label">Inicio</span></button>
           <button class="chapter" type="button" data-go="1"><span class="chapter-num">01</span><span class="chapter-label">El problema</span></button>
           <button class="chapter" type="button" data-go="2"><span class="chapter-num">02</span><span class="chapter-label">La respuesta</span></button>
-          <button class="chapter" type="button" data-go="3"><span class="chapter-num">03</span><span class="chapter-label">Cómo responde</span></button>
-          <button class="chapter" type="button" data-go="4"><span class="chapter-num">04</span><span class="chapter-label">El equipo de agentes</span></button>
-          <button class="chapter" type="button" data-go="5"><span class="chapter-num">05</span><span class="chapter-label">Con fuentes</span></button>
-          <button class="chapter" type="button" data-go="6"><span class="chapter-num">06</span><span class="chapter-label">En el día a día</span></button>
-          <button class="chapter" type="button" data-go="7"><span class="chapter-num">07</span><span class="chapter-label">Herramientas</span></button>
-          <button class="chapter" type="button" data-go="8"><span class="chapter-num">08</span><span class="chapter-label">Cómo empezar</span></button>
-          <button class="chapter" type="button" data-go="9"><span class="chapter-num">09</span><span class="chapter-label">Control</span></button>
-          <button class="chapter" type="button" data-go="10"><span class="chapter-num">10</span><span class="chapter-label">Cierre</span></button>
+          <p class="chapter-group">Cómo funciona</p>
+          <button class="chapter" type="button" data-go="3"><span class="chapter-num">03</span><span class="chapter-label">Qué es un LLM</span></button>
+          <button class="chapter" type="button" data-go="4"><span class="chapter-num">04</span><span class="chapter-label">Qué es RAG</span></button>
+          <button class="chapter" type="button" data-go="5"><span class="chapter-num">05</span><span class="chapter-label">Preparar la biblioteca</span></button>
+          <button class="chapter" type="button" data-go="6"><span class="chapter-num">06</span><span class="chapter-label">RAG paso a paso</span></button>
+          <button class="chapter" type="button" data-go="7"><span class="chapter-num">07</span><span class="chapter-label">Agentes y LLM</span></button>
+          <button class="chapter" type="button" data-go="8"><span class="chapter-num">08</span><span class="chapter-label">El equipo de agentes</span></button>
+          <button class="chapter" type="button" data-go="9"><span class="chapter-num">09</span><span class="chapter-label">Qué es MCP</span></button>
+          <button class="chapter" type="button" data-go="10"><span class="chapter-num">10</span><span class="chapter-label">MCP en acción</span></button>
+          <p class="chapter-group">El valor</p>
+          <button class="chapter" type="button" data-go="11"><span class="chapter-num">11</span><span class="chapter-label">Con fuentes</span></button>
+          <button class="chapter" type="button" data-go="12"><span class="chapter-num">12</span><span class="chapter-label">En el día a día</span></button>
+          <button class="chapter" type="button" data-go="13"><span class="chapter-num">13</span><span class="chapter-label">Herramientas</span></button>
+          <button class="chapter" type="button" data-go="14"><span class="chapter-num">14</span><span class="chapter-label">Cómo empezar</span></button>
+          <button class="chapter" type="button" data-go="15"><span class="chapter-num">15</span><span class="chapter-label">Control</span></button>
+          <p class="chapter-group">Para recordar</p>
+          <button class="chapter" type="button" data-go="16"><span class="chapter-num">16</span><span class="chapter-label">Glosario</span></button>
+          <button class="chapter" type="button" data-go="17"><span class="chapter-num">17</span><span class="chapter-label">Cierre</span></button>
         </nav>
-        <p class="rail-note">Demo guiado.<br><b>No requiere configurar nada.</b></p>
+        <p class="rail-note">Las escenas marcadas como <b>interactivas</b> responden a clics.</p>
       </aside>
 
       <div class="stage-wrap">
         <main class="stage" id="stage" tabindex="-1">
-          <!-- 00 -->
-          <section class="scene is-active" data-scene="0" data-duration="13000" aria-label="Inicio">
+
+          <!-- 00 · Inicio -->
+          <section class="scene is-active" data-audio="assets/audio/00-inicio.mp3" data-duration="13000" aria-label="Inicio">
             <div class="scene-inner hero">
               <div class="scene-copy">
-                <p class="eyebrow">Demo para la empresa · 4 minutos</p>
+                <p class="eyebrow">Demo para la empresa · unos 9 minutos</p>
                 <h1>La memoria<br><em>de la empresa</em><br>ahora conversa.</h1>
-                <p class="lede">La solución encuentra, lee y explica la información de tus expedientes. <strong>Con fuentes, permisos y control.</strong></p>
+                <p class="lede">La solución encuentra, lee y explica la información de tus expedientes. <strong>Con fuentes, permisos y control.</strong> En este recorrido verás también cómo funciona por dentro: LLM, RAG, agentes y MCP.</p>
                 <div class="hero-actions">
                   <button class="start-btn" type="button" data-action="start">Comenzar recorrido <svg><use href="#i-search"></use></svg></button>
-                  <span class="hero-note">Con narración · <b>avanza sola</b></span>
+                  <span class="hero-note">Con narración · <b>avanza sola</b> · puedes pausar e interactuar</span>
                 </div>
               </div>
-              <div class="hero-art" aria-hidden="true">
+              <div class="hero-art" aria-hidden="true" data-parallax>
                 <div class="orbit">
                   <div class="orbit-ring"></div>
                   <div class="orbit-scan"></div>
-                  <div class="doc-card d1"><small>Contrato</small><span></span><span></span><span></span></div>
-                  <div class="doc-card d2"><small>Informe</small><span></span><span></span><span></span></div>
-                  <div class="doc-card d3"><small>Política</small><span></span><span></span><span></span></div>
-                  <div class="doc-card d4"><small>Acta</small><span></span><span></span><span></span></div>
-                  <div class="answer-panel">
+                  <div class="doc-card d1" data-depth="18"><small>Contrato</small><span></span><span></span><span></span></div>
+                  <div class="doc-card d2" data-depth="26"><small>Informe</small><span></span><span></span><span></span></div>
+                  <div class="doc-card d3" data-depth="14"><small>Política</small><span></span><span></span><span></span></div>
+                  <div class="doc-card d4" data-depth="22"><small>Acta</small><span></span><span></span><span></span></div>
+                  <div class="answer-panel" data-depth="6">
                     <div class="signal"><i></i>Respuesta con fuentes</div>
                     <h3>“El plazo es de 30 días.”</h3>
                     <p>Encontrado en el contrato, página 4. Puedes abrir la fuente y comprobarlo.</p>
@@ -93,8 +111,8 @@
             </div>
           </section>
 
-          <!-- 01 -->
-          <section class="scene" data-scene="1" data-duration="11000" aria-label="El problema">
+          <!-- 01 · El problema -->
+          <section class="scene" data-audio="assets/audio/01-problema.mp3" data-duration="11000" aria-label="El problema">
             <div class="scene-inner problem">
               <div class="scene-copy">
                 <p class="eyebrow">El problema</p>
@@ -104,18 +122,18 @@
                   <p class="caption">El conocimiento ya existe. <b>Falta una forma simple de llegar a él.</b></p>
                 </div>
               </div>
-              <div class="problem-stack" aria-hidden="true">
-                <div class="problem-sheet p1"><b>Contrato</b><span></span><span></span><span></span><span></span></div>
-                <div class="problem-sheet p2"><b>Informe</b><span></span><span></span><span></span><span></span></div>
-                <div class="problem-sheet p3"><b>Política</b><span></span><span></span><span></span><span></span></div>
-                <div class="problem-sheet p4"><b>Acta</b><span></span><span></span><span></span><span></span></div>
+              <div class="problem-stack" aria-hidden="true" data-parallax>
+                <div class="problem-sheet p1" data-depth="20"><b>Contrato</b><span></span><span></span><span></span><span></span></div>
+                <div class="problem-sheet p2" data-depth="12"><b>Informe</b><span></span><span></span><span></span><span></span></div>
+                <div class="problem-sheet p3" data-depth="24"><b>Política</b><span></span><span></span><span></span><span></span></div>
+                <div class="problem-sheet p4" data-depth="16"><b>Acta</b><span></span><span></span><span></span><span></span></div>
                 <i class="problem-arrow"></i>
               </div>
             </div>
           </section>
 
-          <!-- 02 -->
-          <section class="scene" data-scene="2" data-duration="10500" aria-label="La respuesta">
+          <!-- 02 · La respuesta -->
+          <section class="scene" data-audio="assets/audio/02-respuesta.mp3" data-duration="10500" aria-label="La respuesta">
             <div class="scene-inner solution">
               <div class="scene-copy">
                 <p class="eyebrow">La solución</p>
@@ -126,9 +144,9 @@
                   <div class="solution-step"><b>2</b><div><strong>Lee</strong> <span>los fragmentos que realmente importan.</span></div></div>
                   <div class="solution-step"><b>3</b><div><strong>Responde</strong> <span>y muestra de dónde salió.</span></div></div>
                 </div>
-                <p class="caption">Sin copiar y pegar. <b>Sin perder el rastro de la fuente.</b></p>
+                <p class="caption">En las siguientes escenas: <b>qué hay detrás de cada uno de estos tres pasos.</b></p>
               </div>
-              <figure class="product-shot">
+              <figure class="product-shot tilt">
                 <div class="shot-bar"><i></i><i></i><i></i><span>Panel ejecutivo</span></div>
                 <img src="assets/anon/dashboard.png" alt="Panel ejecutivo de la solución con indicadores de expedientes, agentes y actividad">
                 <figcaption class="shot-label">Una sola entrada</figcaption>
@@ -136,32 +154,248 @@
             </div>
           </section>
 
-          <!-- 03 -->
-          <section class="scene" data-scene="3" data-duration="11000" aria-label="Cómo responde">
-            <div class="scene-inner flow">
+          <!-- 03 · Qué es un LLM -->
+          <section class="scene" data-audio="assets/audio/llm.mp3" data-duration="33000" aria-label="Qué es un LLM">
+            <div class="scene-inner concept">
               <div class="scene-copy">
-                <p class="eyebrow">Cómo responde</p>
-                <h2>Primero busca.<br>Después responde.</h2>
-                <div class="flowline">
-                  <div class="flow-step" style="--i:0"><span class="flow-index">01</span><div><h3>Entiende la pregunta</h3><p>La convierte en una búsqueda útil, aunque no uses las palabras exactas del documento.</p></div></div>
-                  <div class="flow-step" style="--i:1"><span class="flow-index">02</span><div><h3>Recupera los fragmentos</h3><p>Combina búsqueda semántica y por palabras clave. No depende de una sola forma de buscar.</p></div></div>
-                  <div class="flow-step" style="--i:2"><span class="flow-index">03</span><div><h3>Redacta con contexto</h3><p>El agente Redactor convierte los fragmentos en una respuesta breve, clara y explicativa.</p></div></div>
-                  <div class="flow-step" style="--i:3"><span class="flow-index">04</span><div><h3>Verifica las citas</h3><p>El agente Verificador revisa que cada fuente exista y que el documento sea visible para ti.</p></div></div>
+                <p class="eyebrow">Concepto 1 · El modelo de lenguaje</p>
+                <h2>Un LLM predice<br><em>la siguiente palabra.</em></h2>
+                <p class="lede">Un <strong>modelo de lenguaje grande (LLM)</strong> aprendió de enormes cantidades de texto a continuar frases con sentido. Con esa habilidad redacta, resume, traduce y explica con fluidez.</p>
+                <div class="facts">
+                  <div class="fact good"><b>✓</b><div><strong>Sabe redactar</strong><span>Convierte información dispersa en una explicación clara.</span></div></div>
+                  <div class="fact warn"><b>!</b><div><strong>No conoce tus expedientes</strong><span>Solo sabe lo que leyó al entrenarse; tus contratos no estaban ahí.</span></div></div>
+                  <div class="fact bad"><b>×</b><div><strong>Puede alucinar</strong><span>Si le falta el dato, elige lo más probable y lo dice con seguridad.</span></div></div>
                 </div>
               </div>
-              <div class="flow-visual">
-                <figure class="product-shot">
-                  <div class="shot-bar"><i></i><i></i><i></i><span>Buscador y asistente</span></div>
-                  <img src="assets/anon/search.png" alt="Buscador de la solución con panel de asistente y fuentes">
-                  <figcaption class="shot-label">Búsqueda híbrida</figcaption>
-                </figure>
-                <p class="caption"><b>No es un chat que inventa.</b> Es un asistente que consulta tus documentos antes de responder.</p>
+              <div class="lab llm-lab" data-stepper data-sync-start="0.18">
+                <div class="lab-head"><span class="lab-title">Laboratorio · así “piensa” un LLM</span><span class="lab-hint">Interactivo</span></div>
+                <div class="step-tabs">
+                  <button type="button" data-step>1 · Lee el texto</button>
+                  <button type="button" data-step>2 · Calcula</button>
+                  <button type="button" data-step>3 · Elige</button>
+                  <button type="button" data-step>4 · ¿Es verdad?</button>
+                </div>
+                <div class="llm-prompt">
+                  <span class="token">El</span> <span class="token">plazo</span> <span class="token">de</span> <span class="token">pago</span> <span class="token">del</span> <span class="token">contrato</span> <span class="token">es</span> <span class="token">de</span>
+                  <span class="llm-out" data-llm-out>…</span><i class="caret"></i>
+                </div>
+                <p class="llm-note">Cada pieza de texto es un <b>token</b>. El modelo calcula qué token tiene más probabilidad de venir después.</p>
+                <ol class="cands" data-llm-cands>
+                  <li data-p="41"><span>30 días</span><i style="--p:41%"></i><b>41 %</b></li>
+                  <li data-p="27"><span>60 días</span><i style="--p:27%"></i><b>27 %</b></li>
+                  <li data-p="18"><span>15 días</span><i style="--p:18%"></i><b>18 %</b></li>
+                  <li data-p="9"><span>un mes</span><i style="--p:9%"></i><b>9 %</b></li>
+                  <li data-p="5"><span>90 días</span><i style="--p:5%"></i><b>5 %</b></li>
+                </ol>
+                <div class="llm-verdict">
+                  <strong>Suena correcto, pero el modelo no leyó tu contrato.</strong>
+                  <span>Eligió lo más <em>probable</em>, no lo <em>verdadero</em>. Esto se llama <b>alucinación</b>.</span>
+                </div>
+                <button class="mini-btn" type="button" data-llm-sample><svg><use href="#i-replay"></use></svg> Generar otra vez</button>
               </div>
             </div>
           </section>
 
-          <!-- 04 -->
-          <section class="scene" data-scene="4" data-duration="14500" aria-label="El equipo de agentes">
+          <!-- 04 · Qué es RAG -->
+          <section class="scene" data-audio="assets/audio/rag.mp3" data-duration="32000" aria-label="Qué es RAG">
+            <div class="scene-inner concept">
+              <div class="scene-copy">
+                <p class="eyebrow">Concepto 2 · RAG</p>
+                <h2>RAG: primero leer,<br><em>después responder.</em></h2>
+                <p class="lede"><strong>RAG</strong> viene de <i>Retrieval-Augmented Generation</i>: generación aumentada por recuperación. Antes de redactar, el sistema busca en tus documentos y le entrega al LLM solo los fragmentos relevantes.</p>
+                <div class="acronym">
+                  <div><b>R</b><strong>Recuperar</strong><span>Busca la evidencia en los expedientes que puedes ver.</span></div>
+                  <div><b>A</b><strong>Aumentar</strong><span>Añade esos fragmentos a la pregunta, como contexto.</span></div>
+                  <div><b>G</b><strong>Generar</strong><span>El LLM redacta usando solo ese contexto y lo cita.</span></div>
+                </div>
+                <p class="analogy">Es como un <b>examen a libro abierto</b>: el modelo no responde de memoria, responde con el documento delante.</p>
+              </div>
+              <div class="lab versus" data-stepper data-sync-start="0.62">
+                <div class="lab-head"><span class="lab-title">Compara la misma pregunta</span><span class="lab-hint">Interactivo</span></div>
+                <div class="step-tabs two">
+                  <button type="button" data-step>Sin RAG</button>
+                  <button type="button" data-step>Con RAG</button>
+                </div>
+                <div class="q-bubble"><span>Pregunta</span>¿Cuál es el plazo de pago del contrato con Proveedor Norte?</div>
+                <div class="vs-panels">
+                  <div class="vs-panel bad" data-panel>
+                    <p class="vs-label">LLM solo, de memoria</p>
+                    <p class="vs-answer">“Por lo general, los contratos de suministro establecen plazos de 30 a 60 días, aunque depende de cada acuerdo.”</p>
+                    <div class="tags"><span>Sin fuente</span><span>Genérica</span><span>No verificable</span></div>
+                    <div class="meter"><span>Confianza para decidir</span><i style="--v:18%"></i></div>
+                  </div>
+                  <div class="vs-panel good" data-panel>
+                    <p class="vs-label">LLM + fragmentos recuperados</p>
+                    <p class="vs-answer">“El plazo de pago es de <mark>30 días naturales</mark> desde la recepción de la factura <sup>[1]</sup>. La adenda de 2025 no lo modificó <sup>[2]</sup>.”</p>
+                    <div class="cites"><span>[1] Contrato marco · p. 4</span><span>[2] Adenda 2 · p. 1</span></div>
+                    <div class="tags"><span>Con fuente</span><span>Específica</span><span>Verificable</span></div>
+                    <div class="meter"><span>Confianza para decidir</span><i style="--v:92%"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 · Indexar -->
+          <section class="scene" data-audio="assets/audio/indexar.mp3" data-duration="29000" aria-label="Preparar la biblioteca">
+            <div class="scene-inner index-scene">
+              <div class="scene-copy wide">
+                <p class="eyebrow">Concepto 3 · Preparar la biblioteca</p>
+                <h2>Antes de preguntar,<br><em>los documentos se indexan.</em></h2>
+                <p class="lede">Este trabajo se hace <strong>una sola vez por documento</strong>, al cargarlo. Gracias a él, cada pregunta posterior se responde en segundos y sin releer todo el archivo.</p>
+              </div>
+              <div class="lab conveyor" data-stepper data-sync-start="0.2">
+                <div class="lab-head"><span class="lab-title">La línea de indexación</span><span class="lab-hint">Interactivo · pulsa cada estación</span></div>
+                <div class="belt">
+                  <i class="belt-track"></i><i class="belt-runner"></i>
+                  <button type="button" class="station" data-step><span><svg><use href="#i-upload"></use></svg></span><b>Carga</b></button>
+                  <button type="button" class="station" data-step><span><svg><use href="#i-text"></use></svg></span><b>Texto</b></button>
+                  <button type="button" class="station" data-step><span><svg><use href="#i-chunk"></use></svg></span><b>Fragmentos</b></button>
+                  <button type="button" class="station" data-step><span><svg><use href="#i-vector"></use></svg></span><b>Vectores</b></button>
+                  <button type="button" class="station" data-step><span><svg><use href="#i-index"></use></svg></span><b>Índice</b></button>
+                </div>
+                <div class="station-panels">
+                  <div class="st-panel" data-panel>
+                    <div><h3>1 · Carga del expediente</h3><p>Se registra el PDF con sus metadatos (tipo, área, fecha) y su <b>nivel de confidencialidad</b>. Se descartan duplicados por huella digital.</p></div>
+                    <div class="viz viz-upload"><div class="mini-doc"><i></i><i></i><i></i><i></i></div><span>Contrato_marco.pdf · 18 páginas · Confidencial</span></div>
+                  </div>
+                  <div class="st-panel" data-panel>
+                    <div><h3>2 · Extracción del texto</h3><p>Se lee el texto de cada página. Si la página es una imagen escaneada, se aplica <b>OCR</b> (reconocimiento óptico de caracteres).</p></div>
+                    <div class="viz viz-text"><p data-type>Cláusula 7. Forma de pago. El cliente pagará cada factura en un plazo de 30 días naturales contados desde su recepción…</p></div>
+                  </div>
+                  <div class="st-panel" data-panel>
+                    <div><h3>3 · Fragmentación</h3><p>El texto se corta en <b>fragmentos</b> de tamaño manejable, con un pequeño solapamiento para no partir ideas a la mitad.</p></div>
+                    <div class="viz viz-chunks"><span>Cláusula 7. Forma de pago…</span><span>…30 días naturales contados…</span><span>…desde su recepción. Los…</span><span>Cláusula 8. Penalizaciones…</span></div>
+                  </div>
+                  <div class="st-panel" data-panel>
+                    <div><h3>4 · Embeddings (vectores)</h3><p>Cada fragmento se convierte en un <b>vector</b>: una lista de números que captura su significado. Textos parecidos quedan cerca, aunque usen otras palabras.</p></div>
+                    <div class="viz viz-space">
+                      <i class="pt a" style="--x:22%;--y:30%"><em>plazo de pago</em></i>
+                      <i class="pt a" style="--x:31%;--y:42%"><em>vencimiento de factura</em></i>
+                      <i class="pt a" style="--x:16%;--y:52%"><em>días para pagar</em></i>
+                      <i class="pt b" style="--x:72%;--y:25%"><em>política de vacaciones</em></i>
+                      <i class="pt c" style="--x:66%;--y:72%"><em>acta del comité</em></i>
+                      <code data-ticker>[0.12, −0.48, 0.91, 0.03, …]</code>
+                    </div>
+                  </div>
+                  <div class="st-panel" data-panel>
+                    <div><h3>5 · Índice</h3><p>Fragmentos, vectores y texto quedan guardados en un <b>índice</b> unido a su documento, su página y sus permisos. La cobertura y la calidad del índice se vigilan desde la app.</p></div>
+                    <div class="viz viz-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06 · RAG paso a paso -->
+          <section class="scene" data-audio="assets/audio/rag-pasos.mp3" data-duration="34000" aria-label="RAG paso a paso">
+            <div class="scene-inner pipeline" data-stepper data-sync-start="0.1">
+              <div class="pipe-left">
+                <p class="eyebrow">RAG paso a paso</p>
+                <h2>Seis pasos.<br><em>Unos segundos.</em></h2>
+                <ol class="pipe-steps">
+                  <li><button type="button" data-step><b>01</b><span><strong>Entender la pregunta</strong>Se corrige y se extraen los términos clave.</span></button></li>
+                  <li><button type="button" data-step><b>02</b><span><strong>Vector de la pregunta</strong>Se traduce a la “huella” de significado.</span></button></li>
+                  <li><button type="button" data-step><b>03</b><span><strong>Búsqueda híbrida</strong>Significado + palabras clave exactas.</span></button></li>
+                  <li><button type="button" data-step><b>04</b><span><strong>Reordenar</strong>Se puntúan los candidatos y quedan los mejores.</span></button></li>
+                  <li><button type="button" data-step><b>05</b><span><strong>Redactar con contexto</strong>El LLM responde solo con esos fragmentos.</span></button></li>
+                  <li><button type="button" data-step><b>06</b><span><strong>Verificar</strong>Las reglas comprueban citas y permisos.</span></button></li>
+                </ol>
+              </div>
+              <div class="console">
+                <div class="console-bar"><i></i><i></i><i></i><span>Recorrido de una pregunta</span><span class="lab-hint">Interactivo</span></div>
+                <div class="console-body">
+                  <div class="c-panel" data-panel>
+                    <p class="c-label">Lo que escribe la persona</p>
+                    <p class="typo">cual es el <s>plaso</s> de pago con proveedor norte</p>
+                    <p class="c-label">Lo que entiende el sistema</p>
+                    <p class="fixed" data-type>¿Cuál es el plazo de pago con Proveedor Norte?</p>
+                    <div class="chips"><span>plazo de pago</span><span>Proveedor Norte</span><span>tipo: contrato</span></div>
+                  </div>
+                  <div class="c-panel" data-panel>
+                    <p class="c-label">La pregunta como vector</p>
+                    <div class="vec" data-ticker-grid></div>
+                    <p class="c-note">Cientos de números que representan el <b>significado</b>. Por eso encuentra “vencimiento de factura” aunque preguntes por “plazo de pago”.</p>
+                  </div>
+                  <div class="c-panel" data-panel>
+                    <div class="hybrid">
+                      <div><p class="c-label">Por significado</p><ul><li>…30 días naturales desde la recepción…</li><li>…vencimiento de las facturas emitidas…</li><li>…condiciones económicas del suministro…</li></ul></div>
+                      <div><p class="c-label">Por palabras clave</p><ul><li>…<mark>plazo de pago</mark> será de 30 días…</li><li>…<mark>Proveedor Norte</mark>, S.A., en adelante…</li><li>…modifica el <mark>plazo</mark> de entrega…</li></ul></div>
+                    </div>
+                    <p class="c-note merge">Se combinan ambas listas → <b>20 candidatos</b></p>
+                  </div>
+                  <div class="c-panel" data-panel>
+                    <p class="c-label">Reordenador: ¿cuánto responde cada fragmento a la pregunta?</p>
+                    <ul class="scores">
+                      <li class="top"><span>Contrato marco · p. 4</span><i style="--s:94%"></i><b>0,94</b></li>
+                      <li class="top"><span>Adenda 2 · p. 1</span><i style="--s:88%"></i><b>0,88</b></li>
+                      <li class="top"><span>Acta de comité · p. 7</span><i style="--s:61%"></i><b>0,61</b></li>
+                      <li><span>Política de compras · p. 12</span><i style="--s:42%"></i><b>0,42</b></li>
+                      <li><span>Informe anual · p. 33</span><i style="--s:18%"></i><b>0,18</b></li>
+                    </ul>
+                  </div>
+                  <div class="c-panel" data-panel>
+                    <div class="prompt-box">
+                      <p><b>Instrucciones</b> Responde solo con el contexto. Cita cada dato. Si falta información, dilo.</p>
+                      <p><b>Contexto</b> [1] Contrato marco p. 4 · [2] Adenda 2 p. 1 · [3] Acta p. 7</p>
+                      <p><b>Pregunta</b> ¿Cuál es el plazo de pago con Proveedor Norte?</p>
+                    </div>
+                    <p class="c-label">Respuesta del LLM</p>
+                    <p class="answer" data-type>El plazo de pago es de 30 días naturales desde la recepción de la factura [1]. La adenda 2 no lo modificó [2].</p>
+                  </div>
+                  <div class="c-panel" data-panel>
+                    <ul class="checks">
+                      <li>La cita [1] existe en el documento indicado</li>
+                      <li>La cita [2] existe en el documento indicado</li>
+                      <li>La persona tiene permiso para ver ambos documentos</li>
+                      <li>No aparecen códigos internos ni datos ajenos</li>
+                    </ul>
+                    <div class="published"><i></i>Respuesta publicada con 2 fuentes</div>
+                    <p class="c-note">Si no hay evidencia suficiente: <b>“No encontré información suficiente en los documentos autorizados.”</b></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07 · Agentes y LLM -->
+          <section class="scene" data-audio="assets/audio/agentes-llm.mp3" data-duration="31000" aria-label="Agentes y LLM">
+            <div class="scene-inner agent-loop-scene" data-stepper data-sync-start="0.42">
+              <div class="scene-copy">
+                <p class="eyebrow">Concepto 4 · Agentes</p>
+                <h2>El LLM es el cerebro.<br><em>El agente es quien trabaja.</em></h2>
+                <p class="lede">Un LLM solo conversa. Un <strong>agente</strong> combina el modelo con todo lo necesario para cumplir una tarea de principio a fin.</p>
+                <div class="equation">
+                  <span class="eq brain"><b>LLM</b>razona</span><i>+</i>
+                  <span class="eq"><b>Instrucciones</b>rol y objetivo</span><i>+</i>
+                  <span class="eq"><b>Herramientas</b>buscar, leer</span><i>+</i>
+                  <span class="eq"><b>Reglas</b>permisos y límites</span><i>+</i>
+                  <span class="eq"><b>Memoria</b>de la tarea</span><i>=</i>
+                  <span class="eq result"><b>Agente</b></span>
+                </div>
+                <p class="analogy">¿Por qué varios agentes y no uno solo? <b>Tareas pequeñas se controlan, miden y auditan mejor.</b> Y donde se necesita certeza, el agente usa reglas en lugar de IA.</p>
+              </div>
+              <div class="loop">
+                <div class="loop-ring"><i class="loop-orbit"></i></div>
+                <button type="button" class="loop-node n0" data-step><b>Objetivo</b></button>
+                <button type="button" class="loop-node n1" data-step><b>Pensar</b><small>LLM</small></button>
+                <button type="button" class="loop-node n2" data-step><b>Actuar</b><small>herramienta</small></button>
+                <button type="button" class="loop-node n3" data-step><b>Observar</b><small>resultado</small></button>
+                <button type="button" class="loop-node n4" data-step><b>Responder</b></button>
+                <div class="loop-center">
+                  <p class="loop-kicker">Ejemplo · agente Recuperador <span class="lab-hint">Interactivo</span></p>
+                  <div class="loop-panel" data-panel><strong>Objetivo</strong>Encontrar el plazo de pago con Proveedor Norte.</div>
+                  <div class="loop-panel" data-panel><strong>Pensar</strong>“Debo buscar <i>plazo de pago</i> en los contratos de ese proveedor.”</div>
+                  <div class="loop-panel" data-panel><strong>Actuar</strong><code>buscar("plazo de pago Proveedor Norte")</code></div>
+                  <div class="loop-panel" data-panel><strong>Observar</strong>3 fragmentos útiles; el contrato marco tiene el dato. ¿Basta? Sí.</div>
+                  <div class="loop-panel" data-panel><strong>Responder</strong>Entrega la evidencia al Redactor, con sus fuentes.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 08 · El equipo de agentes -->
+          <section class="scene" data-audio="assets/audio/04-agentes.mp3" data-duration="14500" aria-label="El equipo de agentes">
             <div class="scene-inner agents-scene">
               <div class="agents-head">
                 <div class="scene-copy">
@@ -169,7 +403,7 @@
                   <h2>Siete agentes.<br>Una sola respuesta.</h2>
                   <p class="lede">Cada agente tiene una tarea concreta. Algunos usan IA para redactar; otros usan reglas para verificar. Juntos reducen el trabajo manual y dejan evidencia.</p>
                 </div>
-                <div class="agents-count"><strong>7</strong>agentes activos<br>en el flujo documental</div>
+                <div class="agents-count"><strong data-count="7">7</strong>agentes activos<br>en el flujo documental</div>
               </div>
               <div class="agent-grid">
                 <article class="agent-card is-pulse" style="--agent:var(--coral);--i:0"><div class="agent-meta"><span>AG-03</span>reglas</div><h3>Recuperador</h3><p>Encuentra los fragmentos relevantes y los ordena por utilidad.</p><span class="agent-kind">Búsqueda</span></article>
@@ -180,12 +414,91 @@
                 <article class="agent-card" style="--agent:var(--coral);--i:5"><div class="agent-meta"><span>AG-06</span>reglas</div><h3>Observador</h3><p>Mide la calidad, la latencia y el uso de la IA.</p><span class="agent-kind">Operación</span></article>
                 <article class="agent-card" style="--agent:var(--mint);--i:6"><div class="agent-meta"><span>AG-10</span>reglas</div><h3>Inspector</h3><p>Detecta duplicados, páginas sin texto e índices desactualizados.</p><span class="agent-kind">Calidad</span></article>
               </div>
-              <div class="agent-legend"><span class="ia"><i></i>Usa IA para redactar</span><span class="rules"><i></i>Usa reglas para comprobar</span><span class="flow"><i></i>Recuperar → Redactar → Verificar</span></div>
+              <div class="relay" aria-hidden="true">
+                <span>Pregunta</span><i></i><span class="r-coral">Recuperador</span><i></i><span class="r-gold">Redactor</span><i></i><span class="r-mint">Verificador</span><i></i><span>Respuesta</span>
+                <em class="relay-packet"></em>
+              </div>
+              <div class="agent-legend"><span class="ia"><i></i>Usa IA para redactar</span><span class="rules"><i></i>Usa reglas para comprobar</span></div>
             </div>
           </section>
 
-          <!-- 05 -->
-          <section class="scene" data-scene="5" data-duration="11500" aria-label="Con fuentes">
+          <!-- 09 · Qué es MCP -->
+          <section class="scene" data-audio="assets/audio/mcp.mp3" data-duration="32000" aria-label="Qué es MCP">
+            <div class="scene-inner concept mcp-scene" data-stepper data-sync-start="0.6">
+              <div class="scene-copy">
+                <p class="eyebrow">Concepto 5 · MCP</p>
+                <h2>MCP: el enchufe estándar<br><em>entre la IA y tus sistemas.</em></h2>
+                <p class="lede"><strong>Model Context Protocol</strong> es un estándar abierto para que un asistente de IA descubra y use las herramientas de otro sistema, siempre de la misma forma.</p>
+                <div class="usb">
+                  <div class="usb-before"><b>Sin MCP</b><span>Una integración a medida por cada asistente y cada sistema.</span></div>
+                  <div class="usb-after"><b>Con MCP</b><span>La solución publica sus herramientas una vez; cualquier cliente compatible las usa.</span></div>
+                </div>
+                <p class="analogy">Piensa en un <b>USB-C para la IA</b>: un mismo conector, muchos dispositivos.</p>
+              </div>
+              <div class="mcp-map">
+                <svg class="mcp-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M27 16 C 36 16, 36 50, 43 50"/><path d="M27 50 L 43 50"/><path d="M27 84 C 36 84, 36 50, 43 50"/>
+                  <path d="M57 50 C 64 50, 62 30, 68 30"/><path d="M57 50 C 64 50, 62 50, 68 50"/><path d="M57 50 C 64 50, 62 70, 68 70"/><path d="M57 50 C 64 50, 62 90, 68 90"/>
+                </svg>
+                <div class="mcp-clients">
+                  <div class="client"><b>Asistente de escritorio</b><small>cliente MCP</small></div>
+                  <div class="client"><b>Editor de código</b><small>cliente MCP</small></div>
+                  <div class="client"><b>Agente propio</b><small>cliente MCP</small></div>
+                </div>
+                <div class="mcp-hub"><svg><use href="#i-plug"></use></svg><b>MCP</b></div>
+                <div class="mcp-server">
+                  <p>La solución <span class="lab-hint">Pulsa</span></p>
+                  <button type="button" data-step><code>list_documents</code></button>
+                  <button type="button" data-step><code>search_documents</code></button>
+                  <button type="button" data-step><code>get_document_page</code></button>
+                  <button type="button" data-step><code>rag_query</code></button>
+                </div>
+                <div class="tool-panels">
+                  <div class="tool-panel" data-panel><p><b>Listar expedientes</b> que la persona puede leer.</p><pre>→ { "limit": 5 }
+← [ { "code": "CT-0142", "title": "Contrato marco Proveedor Norte" }, … ]</pre></div>
+                  <div class="tool-panel" data-panel><p><b>Buscar por palabras clave</b> y devolver fragmentos breves.</p><pre>→ { "query": "plazo de pago", "limit": 3 }
+← [ { "code": "CT-0142", "page": 4, "snippet": "…plazo de pago será de 30 días…" } ]</pre></div>
+                  <div class="tool-panel" data-panel><p><b>Leer una página</b> concreta de un documento autorizado.</p><pre>→ { "documentCode": "CT-0142", "page": 4 }
+← { "text": "Cláusula 7. Forma de pago. El cliente pagará…" }</pre></div>
+                  <div class="tool-panel" data-panel><p><b>Hacer una pregunta</b> y recibir la respuesta con sus fuentes.</p><pre>→ { "question": "¿Plazo de pago con Proveedor Norte?" }
+← { "answer": "30 días naturales…", "sources": [ { "code": "CT-0142", "page": 4 } ] }</pre></div>
+                  <small class="tool-foot">Ejemplos simplificados · las cuatro herramientas son de solo lectura</small>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 10 · MCP en acción -->
+          <section class="scene" data-audio="assets/audio/mcp-accion.mp3" data-duration="29000" aria-label="MCP en acción">
+            <div class="scene-inner mcp-flow" data-stepper data-sync-start="0.08">
+              <div class="scene-copy">
+                <p class="eyebrow">MCP en acción</p>
+                <h2>Una llamada.<br><em>Cinco momentos de control.</em></h2>
+                <ul class="guarantees">
+                  <li><b>Solo lectura</b>Sin escribir, aprobar ni administrar.</li>
+                  <li><b>Identidad desde el token</b>Nunca desde lo que se escribe en la pregunta.</li>
+                  <li><b>Mismos permisos</b>Que en la aplicación, documento por documento.</li>
+                  <li><b>Todo queda registrado</b>Cada llamada entra en la auditoría.</li>
+                  <li><b>Límite de peticiones</b>Protege el servicio frente a abusos.</li>
+                </ul>
+              </div>
+              <div class="seq">
+                <div class="seq-head"><span>Asistente IA</span><span>Protocolo MCP</span><span>La solución</span></div>
+                <div class="seq-body">
+                  <i class="life l1"></i><i class="life l2"></i><i class="life l3"></i>
+                  <button type="button" class="seq-row" data-step style="--a:2;--b:6"><i class="arr"></i><span><b>1 · Descubrir</b> “¿Qué herramientas ofreces?” → lista de 4</span></button>
+                  <button type="button" class="seq-row self" data-step style="--a:1;--b:3"><i class="arr"></i><span><b>2 · Decidir</b> El LLM elige <code>rag_query</code></span></button>
+                  <button type="button" class="seq-row" data-step style="--a:2;--b:6"><i class="arr"></i><span><b>3 · Autenticar</b> Token del usuario → identidad y permisos</span></button>
+                  <button type="button" class="seq-row self" data-step style="--a:5;--b:7"><i class="arr"></i><span><b>4 · Ejecutar y auditar</b> Busca, filtra y registra <code>MCP_TOOL</code></span></button>
+                  <button type="button" class="seq-row back" data-step style="--a:2;--b:6"><i class="arr"></i><span><b>5 · Devolver</b> Respuesta con fuentes, o <code>not_authorized</code></span></button>
+                </div>
+                <p class="seq-note"><span class="lab-hint">Interactivo</span> La IA consulta; <b>la solución decide qué puede ver</b>.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 11 · Con fuentes -->
+          <section class="scene" data-audio="assets/audio/05-fuentes.mp3" data-duration="11500" aria-label="Con fuentes">
             <div class="scene-inner evidence">
               <div class="scene-copy">
                 <p class="eyebrow">Confianza</p>
@@ -197,7 +510,7 @@
                   <div class="evidence-item"><b>03</b><div><strong>Sin cobertura, no inventa</strong><span>Si no hay información suficiente, lo dice.</span></div></div>
                 </div>
               </div>
-              <figure class="product-shot">
+              <figure class="product-shot tilt">
                 <div class="shot-bar"><i></i><i></i><i></i><span>Agentes de la última respuesta</span></div>
                 <img src="assets/anon/agent.png" alt="Asistente de la solución mostrando la respuesta y las fuentes consultadas">
                 <figcaption class="shot-label">Trazable por diseño</figcaption>
@@ -205,8 +518,8 @@
             </div>
           </section>
 
-          <!-- 06 -->
-          <section class="scene" data-scene="6" data-duration="16000" aria-label="En el día a día">
+          <!-- 12 · En el día a día -->
+          <section class="scene" data-audio="assets/audio/06-dia-a-dia.mp3" data-duration="16000" aria-label="En el día a día">
             <div class="scene-inner daychange">
               <div class="scene-copy">
                 <p class="eyebrow">El día a día</p>
@@ -228,8 +541,8 @@
             </div>
           </section>
 
-          <!-- 07 -->
-          <section class="scene" data-scene="7" data-duration="12500" aria-label="Herramientas">
+          <!-- 13 · Herramientas -->
+          <section class="scene" data-audio="assets/audio/07-herramientas.mp3" data-duration="12500" aria-label="Herramientas">
             <div class="scene-inner tools">
               <div class="tools-layout">
                 <div class="tools-intro">
@@ -240,7 +553,7 @@
                     <div class="tool"><span class="tool-icon"><svg><use href="#i-upload"></use></svg></span><div><h3>Carga e ingesta</h3><p>PDF, extracción, metadatos y control de duplicados.</p></div></div>
                     <div class="tool"><span class="tool-icon"><svg><use href="#i-search"></use></svg></span><div><h3>Búsqueda híbrida</h3><p>Palabras clave + significado, con fragmentos y citas.</p></div></div>
                     <div class="tool"><span class="tool-icon"><svg><use href="#i-agent"></use></svg></span><div><h3>Agentes en equipo</h3><p>Recuperar, redactar y verificar en un flujo coordinado.</p></div></div>
-                    <div class="tool"><span class="tool-icon"><svg><use href="#i-plug"></use></svg></span><div><h3>Conexión con otras herramientas</h3><p>Lectura controlada desde sistemas externos.</p></div></div>
+                    <div class="tool"><span class="tool-icon"><svg><use href="#i-plug"></use></svg></span><div><h3>Servidor MCP</h3><p>Lectura controlada desde asistentes y sistemas externos.</p></div></div>
                     <div class="tool"><span class="tool-icon"><svg><use href="#i-shield"></use></svg></span><div><h3>Permisos por rol</h3><p>Cada persona ve solo lo que le corresponde.</p></div></div>
                     <div class="tool"><span class="tool-icon"><svg><use href="#i-audit"></use></svg></span><div><h3>Auditoría y aprobaciones</h3><p>Quién hizo qué, con doble control en acciones sensibles.</p></div></div>
                     <div class="tool"><span class="tool-icon"><svg><use href="#i-chart"></use></svg></span><div><h3>Consumo de IA</h3><p>Tokens, coste, latencia y presupuesto visible.</p></div></div>
@@ -248,7 +561,7 @@
                   </div>
                   <p class="tool-note"><b>Todo en una misma app.</b> Sin saltar entre herramientas inconexas.</p>
                 </div>
-                <figure class="product-shot tools-shot">
+                <figure class="product-shot tools-shot tilt">
                   <div class="shot-bar"><i></i><i></i><i></i><span>Pipeline documental</span></div>
                   <img src="assets/anon/pipeline.png" alt="Pipeline de procesamiento documental con fases e integración RAG">
                   <figcaption class="shot-label">Carga → índice → respuesta</figcaption>
@@ -257,8 +570,8 @@
             </div>
           </section>
 
-          <!-- 08 -->
-          <section class="scene" data-scene="8" data-duration="15000" aria-label="Cómo empezar">
+          <!-- 14 · Cómo empezar -->
+          <section class="scene" data-audio="assets/audio/08-implantacion.mp3" data-duration="15000" aria-label="Cómo empezar">
             <div class="scene-inner rollout">
               <div class="scene-copy">
                 <p class="eyebrow">Implantación</p>
@@ -274,8 +587,8 @@
             </div>
           </section>
 
-          <!-- 09 -->
-          <section class="scene" data-scene="9" data-duration="12000" aria-label="Control">
+          <!-- 15 · Control -->
+          <section class="scene" data-audio="assets/audio/09-control.mp3" data-duration="12000" aria-label="Control">
             <div class="scene-inner control">
               <div class="scene-copy">
                 <p class="eyebrow">Gobernanza</p>
@@ -288,11 +601,11 @@
                 </div>
               </div>
               <div class="control-visual">
-                <figure class="product-shot">
+                <figure class="product-shot tilt">
                   <div class="shot-bar"><i></i><i></i><i></i><span>Administración y permisos</span></div>
                   <img src="assets/anon/admin.png" alt="Panel de administración de usuarios, roles y gobernanza">
                 </figure>
-                <figure class="product-shot">
+                <figure class="product-shot tilt">
                   <div class="shot-bar"><i></i><i></i><i></i><span>Auditoría</span></div>
                   <img src="assets/anon/audit.png" alt="Bitácora de auditoría con eventos y aprobaciones">
                 </figure>
@@ -301,8 +614,31 @@
             </div>
           </section>
 
-          <!-- 10 -->
-          <section class="scene" data-scene="10" data-duration="15000" aria-label="Cierre">
+          <!-- 16 · Glosario -->
+          <section class="scene" data-audio="assets/audio/glosario.mp3" data-duration="37000" aria-label="Glosario">
+            <div class="scene-inner glossary-scene" data-stepper data-sync-start="0.12">
+              <div class="glossary-head">
+                <div>
+                  <p class="eyebrow">Para recordar</p>
+                  <h2>Ocho palabras<br><em>para entenderlo todo.</em></h2>
+                </div>
+                <p class="lede">Pulsa una tarjeta para darle la vuelta. <span class="lab-hint">Interactivo</span></p>
+              </div>
+              <div class="glossary">
+                <button type="button" class="gcard" data-step><span class="g-front"><b>LLM</b><small>Modelo de lenguaje</small></span><span class="g-back">El modelo que redacta prediciendo la siguiente palabra.</span></button>
+                <button type="button" class="gcard" data-step><span class="g-front"><b>Token</b><small>Unidad de texto</small></span><span class="g-back">Trozo de texto que el modelo procesa. Con él se mide el coste.</span></button>
+                <button type="button" class="gcard" data-step><span class="g-front"><b>Embedding</b><small>Vector</small></span><span class="g-back">Lista de números que representa el significado de un texto.</span></button>
+                <button type="button" class="gcard" data-step><span class="g-front"><b>Fragmento</b><small>Chunk</small></span><span class="g-back">Trozo de documento indexado que se recupera como evidencia.</span></button>
+                <button type="button" class="gcard" data-step><span class="g-front"><b>RAG</b><small>Recuperar y generar</small></span><span class="g-back">Buscar la evidencia primero y responder después, citándola.</span></button>
+                <button type="button" class="gcard" data-step><span class="g-front"><b>Agente</b><small>LLM que actúa</small></span><span class="g-back">Modelo + instrucciones + herramientas + reglas, con un objetivo.</span></button>
+                <button type="button" class="gcard" data-step><span class="g-front"><b>MCP</b><small>Protocolo estándar</small></span><span class="g-back">El conector abierto entre asistentes de IA y otros sistemas.</span></button>
+                <button type="button" class="gcard bad" data-step><span class="g-front"><b>Alucinación</b><small>El riesgo</small></span><span class="g-back">Respuesta convincente sin base real. RAG y verificación la reducen.</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 17 · Cierre -->
+          <section class="scene" data-audio="assets/audio/10-cierre.mp3" data-duration="15000" aria-label="Cierre">
             <div class="scene-inner closing">
               <p class="eyebrow">Lo que cambia</p>
               <h2>Menos tiempo buscando.<br><em>Más tiempo decidiendo.</em></h2>
@@ -325,10 +661,11 @@
 
     <footer class="controls" aria-label="Controles del demo">
       <button class="nav-btn" type="button" data-action="prev" aria-label="Escena anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
-      <button class="nav-btn play-btn" type="button" data-action="toggle" aria-label="Reproducir o pausar demo"><svg data-play-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></button>
+      <button class="nav-btn play-btn" type="button" data-action="toggle" aria-label="Reproducir o pausar demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></button>
       <div class="progress-shell">
-        <div class="scene-progress" role="progressbar" aria-label="Progreso del demo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
-        <div class="scene-meta"><span><strong id="current-label">Inicio</strong> · <span id="current-index">00 / 08</span></span><span id="next-label">Pulsa comenzar</span></div>
+        <div class="scene-progress" role="progressbar" aria-label="Progreso de la escena" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <div class="tour-progress" aria-hidden="true"><span id="tour-fill"></span></div>
+        <div class="scene-meta"><span><strong id="current-label">Inicio</strong> · <span id="current-index">00 / 17</span></span><span id="next-label">Pulsa comenzar</span></div>
       </div>
       <button class="nav-btn audio-btn" type="button" data-action="mute" aria-label="Silenciar narración" aria-pressed="false" title="Silenciar narración"><svg><use href="#i-sound"></use></svg></button>
       <button class="nav-btn" type="button" data-action="replay" aria-label="Repetir narración de la escena" title="Repetir narración"><svg><use href="#i-replay"></use></svg></button>
