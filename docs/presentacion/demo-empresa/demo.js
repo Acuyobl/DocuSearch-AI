@@ -35,7 +35,7 @@
   const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
 
   /* ——— Entrada escalonada ——— */
-  const staggerGroups = ".scene-copy, .solution-steps, .facts, .acronym, .agent-grid, .tool-list, .outcomes, .evidence-list, .control-points, .rollout-steps, .day-compare, .pipe-steps, .equation, .guarantees, .belt, .mcp-clients, .mcp-server, .control-visual, .usb";
+  const staggerGroups = ".scene-copy, .solution-steps, .facts, .acronym, .agent-grid, .tool-list, .outcomes, .evidence-list, .control-points, .rollout-steps, .day-compare, .pipe-steps, .equation, .guarantees, .belt, .compare, .vfacts, .layers, .risks, .uses, .mcp-clients, .mcp-server, .control-visual, .usb";
   scenes.forEach((scene) => {
     scene.querySelectorAll(staggerGroups).forEach((group) => {
       [...group.children].forEach((child, i) => {
@@ -43,7 +43,7 @@
         child.style.setProperty("--d", (i * 70) + "ms");
       });
     });
-    scene.querySelectorAll(".lab, .console, .product-shot, .loop, .seq, .mcp-map, .hero-art, .problem-stack, .relay").forEach((el) => {
+    scene.querySelectorAll(".lab, .console, .product-shot, .loop, .seq, .mcp-map, .hero-art, .problem-stack, .relay, .vlab, .shield").forEach((el) => {
       el.classList.add("rv", "rv-late");
     });
   });

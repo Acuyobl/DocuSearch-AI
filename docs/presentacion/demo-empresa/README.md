@@ -1,6 +1,6 @@
 # Demo para la empresa — búsqueda documental
 
-Demo autónomo, animado e interactivo, sin dependencias de JavaScript, preparado para exponer la aplicación a la empresa en unos 9 minutos. Además del valor de negocio, explica cómo funciona por dentro: LLM, RAG, indexación, agentes y MCP.
+Demo autónomo, animado e interactivo, sin dependencias de JavaScript, preparado para exponer la aplicación a la empresa en unos 12 minutos. Además del valor de negocio, explica cómo funciona por dentro (LLM, RAG, indexación, bases vectoriales, agentes y MCP), cómo se protege y cuáles son sus límites y riesgos.
 
 ## Abrir
 
@@ -22,22 +22,26 @@ También se puede abrir directamente `index.html`; las capturas usan rutas relat
 | 03 | Qué es un LLM | Predice la siguiente palabra; redacta bien, pero no conoce tus documentos (laboratorio de probabilidades) |
 | 04 | Qué es RAG | Recuperar, aumentar, generar; comparación interactiva sin RAG / con RAG |
 | 05 | Preparar la biblioteca | Indexación: carga, texto/OCR, fragmentos, embeddings e índice |
-| 06 | RAG paso a paso | Los seis pasos de una pregunta real, de la corrección a la verificación |
-| 07 | Agentes y LLM | Agente = LLM + instrucciones + herramientas + reglas + memoria; ciclo objetivo → responder |
-| 08 | El equipo de agentes | Los 7 agentes y el relevo Recuperador → Redactor → Verificador |
-| 09 | Qué es MCP | El estándar abierto para conectar asistentes; las 4 herramientas de solo lectura |
-| 10 | MCP en acción | Descubrir, decidir, autenticar, ejecutar/auditar y devolver |
-| 11 | Con fuentes | La respuesta se puede comprobar y respeta permisos |
-| 12 | En el día a día | El cambio entre buscar a ciegas y decidir con contexto |
-| 13 | Herramientas | Ingesta, búsqueda híbrida, agentes, MCP, permisos, auditoría, coste y calidad |
-| 14 | Cómo empezar | Una implantación gradual: ordenar, probar y ampliar |
-| 15 | Control | Gobernanza, roles y doble control |
-| 16 | Glosario | Ocho términos en tarjetas que se giran |
-| 17 | Cierre | Menos tiempo buscando, más tiempo decidiendo |
+| 06 | Bases vectoriales | Búsqueda semántica frente a palabras clave; mapa interactivo de vecinos cercanos; SQL Server con caché y Pinecone |
+| 07 | RAG paso a paso | Los seis pasos de una pregunta real, de la corrección a la verificación |
+| 08 | Qué es un agente | Chat frente a agente con el mismo encargo; para qué sirven los agentes en la solución |
+| 09 | Cómo funciona un agente | Agente = LLM + instrucciones + herramientas + reglas + memoria; ciclo objetivo → responder |
+| 10 | El equipo de agentes | Los 7 agentes y el relevo Recuperador → Redactor → Verificador |
+| 11 | Qué es MCP | El estándar abierto para conectar asistentes; las 4 herramientas de solo lectura |
+| 12 | MCP en acción | Descubrir, decidir, autenticar, ejecutar/auditar y devolver |
+| 13 | Con fuentes | La respuesta se puede comprobar y respeta permisos |
+| 14 | En el día a día | El cambio entre buscar a ciegas y decidir con contexto |
+| 15 | Herramientas | Ingesta, búsqueda híbrida, agentes, MCP, permisos, auditoría, coste y calidad |
+| 16 | Control | Gobernanza, roles y doble control |
+| 17 | Seguridad | Cinco capas: acceso TOTP, permisos, IA protegida, trazabilidad y plataforma |
+| 18 | Limitaciones y riesgos | Seis riesgos con su mitigación: errores del modelo, calidad, vigencia, datos externos, escala y coste |
+| 19 | Cómo empezar | Una implantación gradual: ordenar, probar y ampliar |
+| 20 | Glosario | Ocho términos en tarjetas que se giran |
+| 21 | Cierre | Menos tiempo buscando, más tiempo decidiendo |
 
 ## Interactividad y movimiento
 
-- Las escenas 03–10 y 16 tienen laboratorios: pestañas, estaciones, pasos o tarjetas que responden a clics.
+- Las escenas 03–09, 11, 12, 17, 18 y 20 tienen laboratorios: pestañas, estaciones, pasos o tarjetas que responden a clics.
 - Durante la narración, los pasos avanzan sincronizados con la voz; al pausar, avanzan solos en bucle y se pueden recorrer a mano.
 - Fondo de red de nodos que reacciona al cursor, parallax en las escenas de apertura, capturas que se inclinan al pasar el ratón y entradas escalonadas.
 - Con `prefers-reduced-motion` se desactivan el fondo animado y las transiciones.
@@ -62,7 +66,8 @@ El demo incluye voz neural pregrabada en español de Costa Rica:
 ```text
 assets/audio/00-inicio.mp3 ... 10-cierre.mp3   (escenas originales)
 assets/audio/llm.mp3, rag.mp3, indexar.mp3, rag-pasos.mp3,
-            agentes-llm.mp3, mcp.mp3, mcp-accion.mp3, glosario.mp3
+            agentes-llm.mp3, mcp.mp3, mcp-accion.mp3, glosario.mp3,
+            vectores.mp3, seguridad.mp3, limitaciones.mp3, agente.mp3
 ```
 
 La narración comienza al pulsar **Comenzar recorrido**. Los controles permiten reproducir, pausar, repetir la escena, silenciar la narración.
