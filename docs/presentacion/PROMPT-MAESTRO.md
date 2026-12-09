@@ -98,7 +98,38 @@ Componente base reutilizable, el **stepper**:
 
 - Cada escena tiene un mp3 (`data-audio`) y su duración (`data-duration`), en `assets/audio/NN-slug.mp3`.
 - Genera los audios con Microsoft Edge TTS (`pip install edge-tts`) en la voz regional adecuada (p. ej. `es-CR-MariaNeural`). Incluye el script `tts.py` que los regenera a partir de un diccionario `slug → texto`.
-- El guion hablado complementa la pantalla, no la lee. Unas 120–150 palabras por minuto y frases cortas.
+- El guion hablado complementa la pantalla, no la lee. Unas 120–150 palabras por minuto y frases cortas. Explica cada concepto antes de usarlo («los embeddings, es decir, el texto convertido en números que permiten buscar por significado»).
+- Usa una velocidad algo más lenta que la predeterminada (`rate="-4%"`) para que se entiendan los términos técnicos.
+- **Pronunciación de términos en inglés.** Las voces en español leen las palabras inglesas con reglas del español («Purview» suena «pur-vi-eu»). La API gratuita de Edge TTS no admite SSML con `<phoneme>`, así que:
+  - El guion se escribe con la ortografía correcta, porque es también el texto de referencia.
+  - `tts.py` define un diccionario `PRONUNCIACION` con la grafía que la voz lee bien, y lo aplica justo antes de sintetizar con una expresión regular que respeta los límites de palabra y sustituye primero las claves más largas («Microsoft 365» antes que «Microsoft», «Azure AI Search» antes que «Azure»).
+  - Ejemplos probados con `es-CR-MariaNeural`:
+
+    | Término | Grafía para la voz |
+    |---|---|
+    | Microsoft | Máicrosoft |
+    | Foundry | Fáundri |
+    | Purview | Pérviu |
+    | Entra ID | Entra ai di |
+    | Azure / Azure OpenAI | Ásur / Ásur Oupen ei ai |
+    | AI Search | ei ai Serch |
+    | DeepSeek · Pinecone · Langfuse | Dipsik · Páincoun · Langfiús |
+    | embeddings | embédings |
+    | LangChain · LangGraph | Lang chéin · Lang graf |
+    | Agent Framework | Éiyent Fréimwork |
+    | Document Intelligence | Dókiument Intélijens |
+    | Data Zone | Déita Zóun |
+    | Blazor · SharePoint · Office | Bléisor · Shérpoint · Ófis |
+    | SQL Server | ese cu ele Sérver |
+    | workers · Python · prerelease | uórkers · Páiton · pri rilís |
+    | Siglas (API, OCR, GPT, DLP, TOTP) | letra a letra en español: a pe i, o ce erre, ge pe te… |
+    | Códigos (AG-02, P1) | a ge cero dos, pe uno |
+
+  - Marca la sílaba tónica con tilde (Pérviu, Fáundri), porque si no la voz acentúa mal. Separa las siglas en letras y escribe «punto net» en minúsculas para que no lo deletree.
+  - `python tts.py --ver` imprime el texto exactamente como se envía a la voz, para revisarlo antes de generar.
+  - Si una palabra suena mal, se corrige en el diccionario, no en el guion, y se regenera solo esa escena (`python tts.py 04`).
+  - Alternativa: una voz `*MultilingualNeural` pronuncia mejor el inglés, pero cambia el acento regional. Decide según el público.
+- Tras generar los audios, mide cada duración con `mutagen` y súmale unos 900 ms para el `data-duration`. Calcula el `data-sync-start` de cada stepper como la posición en el guion de la frase que nombra el primer paso, dividida por la longitud total del texto.
 - Controles: reproducir o pausar, recorrido automático (pasa de escena al terminar el audio), silencio, y la barra de progreso.
 - Si no hay audio o el navegador bloquea la reproducción automática, la presentación funciona igual en modo manual.
 

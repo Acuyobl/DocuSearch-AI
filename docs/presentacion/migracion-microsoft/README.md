@@ -1,6 +1,6 @@
 # DocuSearch con Microsoft: presentación animada
 
-Recorrido narrado de unos 7 minutos que explica la propuesta de migrar el motor de IA de DocuSearch a Microsoft Foundry, con la gobernanza de datos en Purview y Entra ID.
+Recorrido narrado de unos 13 minutos que explica la propuesta de migrar el motor de IA de DocuSearch a Microsoft Foundry, con la gobernanza de datos en Purview y Entra ID.
 
 El contenido sale del análisis [DocuSearch AI: migración a LLM y herramientas de Microsoft con gobernanza de datos](https://claude.ai/artifact/GNW2wgCZ556zK9nYTeNVKZ) (fuentes de Microsoft Learn consultadas el 08/12/2026). La estructura sigue [../PROMPT-MAESTRO.md](../PROMPT-MAESTRO.md).
 
@@ -16,9 +16,9 @@ Teclado: ← y → para cambiar de escena, espacio para reproducir o pausar. Si 
 |---|---|---|---|
 | 00 | Inicio | DocuSearch rodeado de Entra ID, Foundry, Purview y Document Intelligence | Parallax con el puntero |
 | 01 | Hoy | Mapa de la red corporativa y los datos que salen a DeepSeek, Pinecone y Langfuse | Pulsar cada flujo |
-| 02 | La clave | Cadena Persona → Entra ID → Foundry → Purview | Pulsar cada eslabón |
-| 03 | Equivalencias | 8 piezas actuales y su sustituto en Microsoft, con estado y esfuerzo | Pulsar cada pieza |
-| 04 | Modelos | Modelo de hoy y modelo en Foundry por cada uso; Data Zone Europa | Elegir un uso |
+| 02 | Las piezas de Microsoft | Qué es Entra ID, Foundry, Purview, Document Intelligence, Agent Framework y AI Search, y su papel en DocuSearch | Pulsar cada pieza |
+| 03 | La clave | Cadena Persona → Entra ID → Foundry → Purview | Pulsar cada eslabón |
+| 04 | Lo que hay y su reemplazo | Tabla única: cada función, la pieza de hoy y su sustituto en Microsoft (incluidos los modelos), con estado y esfuerzo | Pulsar cada fila |
 | 05 | Privacidad | Sin entrenamiento, residencia en la zona, vigilancia de abusos | Pulsar cada condición |
 | 06 | Identidad y Purview | Qué capacidades se activan con clave compartida o con token de Entra ID | Interruptor |
 | 07 | Qué aporta Purview | Lo que aporta Purview frente a lo que ya tiene DocuSearch | Pulsar cada fila |
@@ -45,3 +45,7 @@ python tts.py 04 09    # solo esas escenas
 ```
 
 Copia cada duración que imprime el script en el `data-duration` de su escena en `index.html`.
+
+### Pronunciación
+
+`tts.py` aplica el diccionario `PRONUNCIACION` antes de sintetizar: los términos en inglés se escriben como los lee una voz en español (`Purview` → `Pérviu`, `Foundry` → `Fáundri`). Si una palabra suena mal, corrígela allí y regenera solo esa escena. `python tts.py --ver` muestra el texto tal como se envía a la voz.

@@ -35,7 +35,7 @@
         <span class="wordmark-mark"><svg><use href="#i-doc"></use></svg></span>
         <span><strong>DocuSearch AI</strong><small>Migración a Microsoft</small></span>
       </a>
-      <p class="audience"><b>Mismo producto, datos gobernados</b> · recorrido guiado de unos 7 minutos</p>
+      <p class="audience"><b>Mismo producto, datos gobernados</b> · recorrido guiado de unos 13 minutos</p>
       <div class="masthead-actions">
         <button class="icon-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -49,10 +49,10 @@
           <p class="chapter-group">El punto de partida</p>
           <button class="chapter is-active" type="button" data-go="0"><span class="chapter-num">00</span><span class="chapter-label">Inicio</span></button>
           <button class="chapter" type="button" data-go="1"><span class="chapter-num">01</span><span class="chapter-label">Hoy</span></button>
-          <button class="chapter" type="button" data-go="2"><span class="chapter-num">02</span><span class="chapter-label">La clave</span></button>
+          <button class="chapter" type="button" data-go="2"><span class="chapter-num">02</span><span class="chapter-label">Las piezas de Microsoft</span></button>
           <p class="chapter-group">La propuesta</p>
-          <button class="chapter" type="button" data-go="3"><span class="chapter-num">03</span><span class="chapter-label">Equivalencias</span></button>
-          <button class="chapter" type="button" data-go="4"><span class="chapter-num">04</span><span class="chapter-label">Modelos</span></button>
+          <button class="chapter" type="button" data-go="3"><span class="chapter-num">03</span><span class="chapter-label">La clave</span></button>
+          <button class="chapter" type="button" data-go="4"><span class="chapter-num">04</span><span class="chapter-label">Lo que hay y su reemplazo</span></button>
           <button class="chapter" type="button" data-go="5"><span class="chapter-num">05</span><span class="chapter-label">Privacidad</span></button>
           <p class="chapter-group">Gobernanza</p>
           <button class="chapter" type="button" data-go="6"><span class="chapter-num">06</span><span class="chapter-label">Identidad y Purview</span></button>
@@ -73,12 +73,12 @@
         <main class="stage" id="stage" tabindex="-1">
 
           <!-- 00 · Inicio -->
-          <section class="scene is-active" data-audio="assets/audio/00-inicio.mp3" data-duration="17364" aria-label="Inicio">
+          <section class="scene is-active" data-audio="assets/audio/00-inicio.mp3" data-duration="42996" aria-label="Inicio">
             <div class="scene-inner hero">
               <div class="scene-copy">
-                <p class="eyebrow">Propuesta de arquitectura · unos 7 minutos</p>
+                <p class="eyebrow">Propuesta de arquitectura · unos 13 minutos</p>
                 <h1>DocuSearch<br><em>con Microsoft.</em></h1>
-                <p class="lede">Todo el motor de IA puede pasar a <strong>Microsoft Foundry sin reescribir la aplicación</strong>. Y con Purview y Entra ID, cada pregunta y cada respuesta quedan bajo la gobernanza de datos de la organización.</p>
+                <p class="lede">DocuSearch responde preguntas sobre los documentos de la organización, con citas y respetando los permisos de cada persona. Todo su motor de IA puede pasar a <strong>Microsoft Foundry sin reescribir la aplicación</strong>. Y con Purview y Entra ID, cada pregunta y cada respuesta quedan bajo la gobernanza de datos de la organización.</p>
                 <div class="hero-actions">
                   <button class="start-btn" type="button" data-action="start">Comenzar recorrido <svg><use href="#i-arrow"></use></svg></button>
                   <span class="hero-note">Con narración · <b>avanza sola</b> · puedes pausar e interactuar</span>
@@ -96,12 +96,13 @@
           </section>
 
           <!-- 01 · Hoy -->
-          <section class="scene" data-audio="assets/audio/01-hoy.mp3" data-duration="40188" aria-label="Hoy">
-            <div class="scene-inner leak" data-stepper data-sync-start="0.16" data-interval="3400">
+          <section class="scene" data-audio="assets/audio/01-hoy.mp3" data-duration="69828" aria-label="Hoy">
+            <div class="scene-inner leak" data-stepper data-sync-start="0.38" data-interval="3400">
               <div class="scene-copy">
                 <p class="eyebrow">La pila actual</p>
                 <h2>Hoy los documentos<br><em>salen de casa.</em></h2>
-                <p class="lede">El texto viaja a <strong>tres proveedores externos sin un contrato de tratamiento de datos común</strong>. Pulsa cada flujo. <span class="lab-hint">Interactivo</span></p>
+                <p class="lede">Para responder, DocuSearch busca los fragmentos que la persona puede ver y se los pasa a un modelo de lenguaje. Hoy ese texto viaja a <strong>tres proveedores externos sin un contrato de tratamiento de datos común</strong>. Pulsa cada flujo. <span class="lab-hint">Interactivo</span></p>
+                <p class="explain"><b>Embeddings:</b> el texto convertido en vectores, números que permiten buscar por significado y no solo por palabras.</p>
                 <ol class="flows">
                   <li><button type="button" data-step><b>Generación</b><span>OpenCode → DeepSeek</span><em class="out">sale</em></button></li>
                   <li><button type="button" data-step><b>Embeddings</b><span>Pinecone Inference</span><em class="out">sale</em></button></li>
@@ -129,13 +130,35 @@
             </div>
           </section>
 
-          <!-- 02 · La clave -->
-          <section class="scene" data-audio="assets/audio/02-clave.mp3" data-duration="25308" aria-label="La clave">
-            <div class="scene-inner keyidea" data-stepper data-sync-start="0.2" data-interval="2800">
+          <!-- 02 · Las piezas de Microsoft -->
+          <section class="scene" data-audio="assets/audio/02-piezas.mp3" data-duration="63516" aria-label="Las piezas de Microsoft">
+            <div class="scene-inner pieces-scene" data-stepper data-sync-start="0.09" data-interval="4200">
+              <div class="risks-head">
+                <div>
+                  <p class="eyebrow">Glosario de la propuesta</p>
+                  <h2>Las piezas de Microsoft,<br><em>en una frase cada una.</em></h2>
+                </div>
+                <p class="lede"><span>Qué es cada servicio y qué papel tendría en DocuSearch. Pulsa una pieza.</span> <span class="lab-hint">Interactivo</span></p>
+              </div>
+              <div class="pieces">
+                <button type="button" class="piece" data-step><span class="pc-head"><svg><use href="#i-key"></use></svg><b>Entra ID</b><em>identidad</em></span><span class="pc-what">Directorio de usuarios de Microsoft 365: inicio de sesión único (SSO), doble factor (MFA) y acceso condicional.</span><span class="pc-role">En DocuSearch: sustituye el login propio y da a cada llamada la identidad que Purview necesita.</span></button>
+                <button type="button" class="piece" data-step><span class="pc-head"><svg><use href="#i-cloud"></use></svg><b>Microsoft Foundry</b><em>modelos</em></span><span class="pc-what">Plataforma de Azure para desplegar modelos de IA, de Azure OpenAI y de otros fabricantes, bajo contrato de Microsoft.</span><span class="pc-role">En DocuSearch: aloja los modelos que redactan, analizan y crean los embeddings.</span></button>
+                <button type="button" class="piece" data-step><span class="pc-head"><svg><use href="#i-shield"></use></svg><b>Purview</b><em>gobernanza</em></span><span class="pc-what">Gobernanza de datos: auditoría, clasificación, etiquetas, retención y prevención de pérdida de datos (DLP).</span><span class="pc-role">En DocuSearch: registra y gobierna cada pregunta y cada respuesta del asistente.</span></button>
+                <button type="button" class="piece" data-step><span class="pc-head"><svg><use href="#i-doc"></use></svg><b>Document Intelligence</b><em>OCR</em></span><span class="pc-what">Servicio que lee documentos: extrae el texto de los escaneados, las tablas y la estructura.</span><span class="pc-role">En DocuSearch: hace buscables los PDF escaneados que hoy quedan «Requiere OCR».</span></button>
+                <button type="button" class="piece" data-step><span class="pc-head"><svg><use href="#i-user"></use></svg><b>Agent Framework</b><em>agentes</em></span><span class="pc-what">Librería de Microsoft para coordinar agentes de IA en .NET, con grafos de pasos y MCP.</span><span class="pc-role">En DocuSearch: sustituiría los workers Python de LangChain y LangGraph. Hoy en <i>prerelease</i>.</span></button>
+                <button type="button" class="piece" data-step><span class="pc-head"><svg><use href="#i-search"></use></svg><b>Azure AI Search</b><em>búsqueda</em></span><span class="pc-what">Buscador gestionado con búsqueda vectorial e híbrida (por significado y por palabras).</span><span class="pc-role">En DocuSearch: opcional; el índice puede quedarse en SQL Server con su tipo VECTOR.</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 · La clave -->
+          <section class="scene" data-audio="assets/audio/03-clave.mp3" data-duration="51228" aria-label="La clave">
+            <div class="scene-inner keyidea" data-stepper data-sync-start="0.45" data-interval="2800">
               <div class="scene-copy">
                 <p class="eyebrow">La idea clave</p>
                 <h2>El primer paso no es el modelo.<br><em>Es el inicio de sesión.</em></h2>
                 <p class="lede">Purview aporta la gobernanza, pero <strong>solo aplica sus políticas a llamadas hechas con la identidad del usuario en Entra ID</strong>.</p>
+                <p class="explain"><b>Token:</b> una credencial temporal que Entra ID entrega a la persona al iniciar sesión. Viaja con cada llamada y dice quién la hace.</p>
               </div>
               <div class="chain">
                 <button type="button" class="link-node" data-step><svg><use href="#i-user"></use></svg><b>Persona</b><small>entra en DocuSearch</small></button>
@@ -149,68 +172,41 @@
             </div>
           </section>
 
-          <!-- 03 · Equivalencias -->
-          <section class="scene" data-audio="assets/audio/03-equivalencias.mp3" data-duration="36612" aria-label="Equivalencias">
-            <div class="scene-inner swap-scene" data-stepper data-sync-start="0.1" data-interval="2600">
+          <!-- 04 · Lo que hay y su reemplazo -->
+          <section class="scene" data-audio="assets/audio/04-reemplazos.mp3" data-duration="76044" aria-label="Lo que hay y su reemplazo">
+            <div class="scene-inner replace-scene" data-stepper data-sync-start="0.11" data-interval="3000">
               <div class="risks-head">
                 <div>
-                  <p class="eyebrow">Equivalencias en Microsoft</p>
-                  <h2>Pieza por pieza.<br><em>Sin reescribir la aplicación.</em></h2>
+                  <p class="eyebrow">Lo que hay → lo que lo reemplaza</p>
+                  <h2>Pieza por pieza,<br><em>sin reescribir la aplicación.</em></h2>
                 </div>
-                <p class="lede"><span>Pulsa una pieza para ver su sustituto. Todo es GA salvo dos piezas en <i>preview</i>.</span> <span class="lab-hint">Interactivo</span></p>
+                <p class="lede"><span>A la izquierda, la pila de hoy; a la derecha, su sustituto en Microsoft, con su estado y el esfuerzo estimado. Todo se despliega en <strong>Data Zone Europa</strong>: los datos se procesan solo dentro de la UE.</span> <span class="lab-hint">Interactivo</span></p>
               </div>
-              <div class="swaps">
-                <button type="button" class="swap" data-step><span class="from">Login propio con TOTP</span><span class="to">Entra ID<small>SSO, MFA, acceso condicional</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">OpenCode + DeepSeek</span><span class="to">Azure OpenAI en Foundry<small>despliegue Data Zone</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">LangChain y LangGraph</span><span class="to">Microsoft Agent Framework<small>.NET, grafos y MCP</small></span><span class="meta"><em class="pv">prerelease</em><i class="effort e3" title="Esfuerzo alto"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">Embeddings de Pinecone</span><span class="to">text-embedding-3<small>en Foundry, Data Zone Europa</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio: reindexar"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">Índice de Pinecone</span><span class="to">SQL Server con VECTOR<small>o Azure AI Search</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">Cross-encoder local</span><span class="to">Cohere-rerank-v4.0<small>opcional: el local no saca datos</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">PdfPig sin OCR</span><span class="to">Document Intelligence<small>v4.0, Read o Layout</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio"></i></span></button>
-                <button type="button" class="swap" data-step><span class="from">Langfuse</span><span class="to">Trazas de Foundry<small>Application Insights + AgentTraces</small></span><span class="meta"><em class="tbd">a verificar</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
-              </div>
+              <div class="rp">
+                <p class="rp-cols" aria-hidden="true"><span>Función</span><span>Hoy</span><span></span><span>Con Microsoft</span><span>Estado · esfuerzo</span></p>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Inicio de sesión</span><span class="rp-old"><span class="rp-main">Login propio</span><small>usuario, contraseña y TOTP</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main">Entra ID</span><small>SSO, MFA y acceso condicional</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Respuestas con citas y fichas AG-01</span><span class="rp-old"><span class="rp-main"><code>deepseek-flash</code></span><small>vía OpenCode</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main"><code>gpt-5.4-mini</code></span><small>o <code>DeepSeek-V4-Flash</code> de Azure, para empezar sin cambiar de modelo</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Resúmenes y análisis</span><span class="rp-old"><span class="rp-main"><code>deepseek-flash</code></span><small>en LangGraph</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main"><code>gpt-5.4</code> · <code>gpt-5.5</code></span><small>solo para análisis de varios documentos</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Coordinación de agentes</span><span class="rp-old"><span class="rp-main">LangChain y LangGraph</span><small>workers Python</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main">Agent Framework</span><small>en .NET, con grafos y MCP</small></span><span class="meta"><em class="pv">prerelease</em><i class="effort e3" title="Esfuerzo alto"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Embeddings</span><span class="rp-old"><span class="rp-main"><code>multilingual-e5-large</code></span><small>en Pinecone</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main"><code>text-embedding-3</code></span><small>en Foundry; obliga a reindexar</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio: reindexar"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Índice de vectores</span><span class="rp-old"><span class="rp-main">Pinecone</span><small>opcional, fuera de la red</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main">SQL Server con VECTOR</span><small>o Azure AI Search</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Reordenación</span><span class="rp-old"><span class="rp-main">Cross-encoder local</span><small>no saca datos</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main">Se mantiene</span><small><code>Cohere-rerank-v4.0</code> como opción</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Escaneados (OCR)</span><span class="rp-old"><span class="rp-main">PdfPig sin OCR</span><small>quedan «Requiere OCR»</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main">Document Intelligence</span><small>v4.0, Read o Layout</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio"></i></span></button>
+                <button type="button" class="rp-row" data-step><span class="rp-fn">Observabilidad</span><span class="rp-old"><span class="rp-main">Langfuse</span><small>opcional</small></span><i class="rp-arrow" aria-hidden="true"></i><span class="rp-new"><span class="rp-main">Trazas de Foundry</span><small>Application Insights</small></span><span class="meta"><em class="tbd">a verificar</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                </div>
               <p class="swap-legend"><span><i class="effort e1"></i>bajo</span><span><i class="effort e2"></i>medio</span><span><i class="effort e3"></i>alto</span> esfuerzo estimado</p>
-            </div>
-          </section>
-
-          <!-- 04 · Modelos -->
-          <section class="scene" data-audio="assets/audio/04-modelos.mp3" data-duration="32820" aria-label="Modelos">
-            <div class="scene-inner models" data-stepper data-sync-start="0.08" data-interval="3000">
-              <div class="scene-copy">
-                <p class="eyebrow">Modelos en Microsoft Foundry</p>
-                <h2>Pequeño para responder.<br><em>Grande para analizar.</em></h2>
-                <p class="lede">Todas las opciones están disponibles con <strong>Data Zone Standard en Europa</strong>. Elige un uso. <span class="lab-hint">Interactivo</span></p>
-                <div class="uses-list">
-                  <button type="button" data-step>Respuesta con citas</button>
-                  <button type="button" data-step>Resumen y análisis multiagente</button>
-                  <button type="button" data-step>Ficha del Catalogador AG-01</button>
-                  <button type="button" data-step>Embeddings del RAG</button>
-                  <button type="button" data-step>Reordenación</button>
-                  <button type="button" data-step>OCR con IA</button>
-                </div>
-              </div>
-              <div class="model-board">
-                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>deepseek-flash</code><small>vía OpenCode</small><p class="mp-label">En Foundry</p><code class="big">gpt-5.4-mini</code><small>o <code>DeepSeek-V4-Flash</code> vendido por Azure, para empezar sin cambiar de modelo</small></div>
-                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>deepseek-flash</code><small>en LangGraph</small><p class="mp-label">En Foundry</p><code class="big">gpt-5.4 · gpt-5.5</code><small>solo para resúmenes y análisis de varios documentos</small></div>
-                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>deepseek-flash</code><small>JSON estructurado</small><p class="mp-label">En Foundry</p><code class="big">gpt-5.4-mini</code><small>barato y fiable para fichas</small></div>
-                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>multilingual-e5-large</code><small>en Pinecone</small><p class="mp-label">En Foundry</p><code class="big">text-embedding-3</code><small>large o small; obliga a reindexar</small></div>
-                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>cross-encoder local</code><small>no saca datos</small><p class="mp-label">En Foundry</p><code class="big">Cohere-rerank-v4.0-fast</code><small>opcional</small></div>
-                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>—</code><small>los escaneados quedan «Requiere OCR»</small><p class="mp-label">En Foundry</p><code class="big">mistral-ocr-4-0</code><small>o Document Intelligence</small></div>
-                <div class="zone" aria-hidden="true">
-                  <div class="zone-box"><span>Data Zone Europa</span><i></i><i></i><i></i></div>
-                  <p class="zone-note"><b>Phi-4</b> y <b>Llama 3.3</b> solo existen con despliegue <i>Global</i>: no sirven si se exige residencia.</p>
-                </div>
-              </div>
+              <p class="rp-note"><b>Phi-4</b> y <b>Llama 3.3</b> solo existen con despliegue <i>Global</i>: no sirven si se exige residencia de datos.</p>
             </div>
           </section>
 
           <!-- 05 · Privacidad -->
-          <section class="scene" data-audio="assets/audio/05-privacidad.mp3" data-duration="29868" aria-label="Privacidad">
-            <div class="scene-inner privacy" data-stepper data-sync-start="0.14" data-interval="3600">
+          <section class="scene" data-audio="assets/audio/05-privacidad.mp3" data-duration="54084" aria-label="Privacidad">
+            <div class="scene-inner privacy" data-stepper data-sync-start="0.13" data-interval="3600">
               <div class="scene-copy">
                 <p class="eyebrow">Condiciones de uso de los datos</p>
                 <h2>Bajo contrato de Microsoft.<br><em>Con una decisión pendiente.</em></h2>
-                <p class="lede">Según la página de privacidad de Foundry, consultada el 08/12/2026.</p>
+                <p class="lede">Qué hace Microsoft con las preguntas, las respuestas y los embeddings que pasan por Foundry. Según su página de privacidad, consultada el 08/12/2026.</p>
+                <p class="explain"><b>Data Zone:</b> tipo de despliegue que limita el procesamiento a una zona, como la Unión Europea. El despliegue <i>Global</i> puede usar cualquier centro de datos.</p>
               </div>
               <div class="pledges">
                 <button type="button" class="pledge ok" data-step><span class="p-icon"><svg><use href="#i-shield"></use></svg></span><b>No se usan para entrenar</b><span>Preguntas, respuestas y embeddings no entrenan modelos ni mejoran servicios de terceros.</span></button>
@@ -221,12 +217,12 @@
           </section>
 
           <!-- 06 · Identidad y Purview -->
-          <section class="scene" data-audio="assets/audio/06-identidad.mp3" data-duration="24828" aria-label="Identidad y Purview">
-            <div class="scene-inner govswitch" data-stepper data-sync-start="0.4" data-interval="4200">
+          <section class="scene" data-audio="assets/audio/06-identidad.mp3" data-duration="44244" aria-label="Identidad y Purview">
+            <div class="scene-inner govswitch" data-stepper data-sync-start="0.02" data-interval="4200">
               <div class="scene-copy">
                 <p class="eyebrow">La diferencia clave</p>
                 <h2>Con clave compartida, Purview mira.<br><em>Con Entra ID, gobierna.</em></h2>
-                <p class="lede">Cambia el modo de llamada y mira qué capacidades se encienden. <span class="lab-hint">Interactivo</span></p>
+                <p class="lede">Con una clave compartida, todas las llamadas parecen venir de la aplicación. Con el token, cada una lleva el nombre de la persona. Cambia el modo y mira qué capacidades se encienden. <span class="lab-hint">Interactivo</span></p>
                 <div class="toggle" role="group" aria-label="Modo de llamada al modelo">
                   <button type="button" data-step><svg><use href="#i-key"></use></svg>Clave de API compartida <small>como hoy</small></button>
                   <button type="button" data-step><svg><use href="#i-user"></use></svg>Token de Entra ID <small>con el usuario</small></button>
@@ -245,8 +241,8 @@
           </section>
 
           <!-- 07 · Qué aporta Purview -->
-          <section class="scene" data-audio="assets/audio/07-purview.mp3" data-duration="31188" aria-label="Qué aporta Purview">
-            <div class="scene-inner pv" data-stepper data-sync-start="0.22" data-interval="3000">
+          <section class="scene" data-audio="assets/audio/07-purview.mp3" data-duration="60228" aria-label="Qué aporta Purview">
+            <div class="scene-inner pv" data-stepper data-sync-start="0.2" data-interval="3000">
               <div class="risks-head">
                 <div>
                   <p class="eyebrow">Gobernanza con Purview</p>
@@ -268,11 +264,12 @@
           </section>
 
           <!-- 08 · Lo que no cambia -->
-          <section class="scene" data-audio="assets/audio/08-se-queda.mp3" data-duration="31668" aria-label="Lo que no cambia">
-            <div class="scene-inner keep" data-stepper data-sync-start="0.3" data-interval="3200">
+          <section class="scene" data-audio="assets/audio/08-se-queda.mp3" data-duration="56412" aria-label="Lo que no cambia">
+            <div class="scene-inner keep" data-stepper data-sync-start="0.42" data-interval="3200">
               <div class="scene-copy">
                 <p class="eyebrow">Lo que no cambia</p>
                 <h2>La seguridad por documento<br><em>sigue en la aplicación.</em></h2>
+                <p class="lede">Microsoft no decide qué documentos ve cada persona: eso lo sigue haciendo DocuSearch, antes y después del modelo.</p>
                 <ul class="keep-list">
                   <li>Aplicación <b>Blazor</b></li>
                   <li><b>SQL Server</b> y sus datos</li>
@@ -291,14 +288,14 @@
           </section>
 
           <!-- 09 · Plan por fases -->
-          <section class="scene" data-audio="assets/audio/09-fases.mp3" data-duration="36540" aria-label="Plan por fases">
-            <div class="scene-inner phases" data-stepper data-sync-start="0.1" data-interval="3400">
+          <section class="scene" data-audio="assets/audio/09-fases.mp3" data-duration="56004" aria-label="Plan por fases">
+            <div class="scene-inner phases" data-stepper data-sync-start="0.26" data-interval="3400">
               <div class="risks-head">
                 <div>
                   <p class="eyebrow">Plan de migración</p>
                   <h2>Seis fases, cada una<br><em>con su puerta de salida.</em></h2>
                 </div>
-                <p class="lede">Cada fase es un PR y deja la aplicación funcionando. Pulsa una fase. <span class="lab-hint">Interactivo</span></p>
+                <p class="lede"><span>Cada fase es un cambio independiente que deja la aplicación funcionando. Para pasar a la siguiente hay que cumplir su <strong>puerta de salida</strong>. Pulsa una fase.</span> <span class="lab-hint">Interactivo</span></p>
               </div>
               <div class="track">
                 <button type="button" class="ph" data-step><span>0</span><b>Decisiones</b></button>
@@ -323,7 +320,7 @@
           </section>
 
           <!-- 10 · Costes -->
-          <section class="scene" data-audio="assets/audio/10-costes.mp3" data-duration="31212" aria-label="Costes">
+          <section class="scene" data-audio="assets/audio/10-costes.mp3" data-duration="60204" aria-label="Costes">
             <div class="scene-inner costs">
               <div class="risks-head">
                 <div>
@@ -344,8 +341,8 @@
           </section>
 
           <!-- 11 · Riesgos -->
-          <section class="scene" data-audio="assets/audio/11-riesgos.mp3" data-duration="31308" aria-label="Riesgos">
-            <div class="scene-inner risks-scene" data-stepper data-sync-start="0.12" data-interval="3600">
+          <section class="scene" data-audio="assets/audio/11-riesgos.mp3" data-duration="63564" aria-label="Riesgos">
+            <div class="scene-inner risks-scene" data-stepper data-sync-start="0.07" data-interval="3600">
               <div class="risks-head">
                 <div>
                   <p class="eyebrow">Riesgos de la migración</p>
@@ -365,8 +362,8 @@
           </section>
 
           <!-- 12 · Decisiones -->
-          <section class="scene" data-audio="assets/audio/12-decisiones.mp3" data-duration="27372" aria-label="Decisiones">
-            <div class="scene-inner decisions" data-stepper data-sync-start="0.12" data-interval="3200">
+          <section class="scene" data-audio="assets/audio/12-decisiones.mp3" data-duration="44580" aria-label="Decisiones">
+            <div class="scene-inner decisions" data-stepper data-sync-start="0.16" data-interval="3200">
               <div class="scene-copy">
                 <p class="eyebrow">Decisiones pendientes</p>
                 <h2>Cinco preguntas<br><em>antes de empezar.</em></h2>
@@ -384,7 +381,7 @@
           </section>
 
           <!-- 13 · Cierre -->
-          <section class="scene" data-audio="assets/audio/13-cierre.mp3" data-duration="19380" aria-label="Cierre">
+          <section class="scene" data-audio="assets/audio/13-cierre.mp3" data-duration="44076" aria-label="Cierre">
             <div class="scene-inner closing">
               <p class="eyebrow">Recomendación</p>
               <h2>El mismo DocuSearch.<br><em>Con los datos gobernados.</em></h2>

@@ -35,7 +35,7 @@
   const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
 
   /* ——— Entrada escalonada ——— */
-  const staggerGroups = ".scene-copy, .flows, .chain, .swaps, .uses-list, .pledges, .toggle, .caps, .pv-grid, .keep-list, .gate-flow, .track, .cost-grid, .risks, .dq, .order, .outcomes";
+  const staggerGroups = ".scene-copy, .flows, .chain, .pieces, .rp, .pledges, .toggle, .caps, .pv-grid, .keep-list, .gate-flow, .track, .cost-grid, .risks, .dq, .order, .outcomes";
   scenes.forEach((scene) => {
     scene.querySelectorAll(staggerGroups).forEach((group) => {
       [...group.children].forEach((child, i) => {
@@ -43,7 +43,7 @@
         child.style.setProperty("--d", (i * 70) + "ms");
       });
     });
-    scene.querySelectorAll(".ms-hero, .leak-map, .model-board, .ph-panels").forEach((el) => {
+    scene.querySelectorAll(".ms-hero, .leak-map, .ph-panels").forEach((el) => {
       el.classList.add("rv", "rv-late");
     });
   });
