@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DocuSearch AI: migración del motor de IA a Microsoft Foundry con gobernanza de datos en Purview y Entra ID.">
+  <title>DocuSearch con Microsoft — Migración y gobernanza de datos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b2426%27/%3E%3Cpath d=%27M10 7h9l5 5v13H10zM19 7v6h6M13 17h9M13 21h7%27 fill=%27none%27 stroke=%27%239ee4c6%27 stroke-width=%272%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="demo.css">
+  <link rel="stylesheet" href="migracion.css">
+</head>
+<body>
+  <a class="skip-link" href="#stage">Ir al contenido</a>
+
+  <svg hidden aria-hidden="true" width="0" height="0">
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 7.7-8 9-4.6-1.3-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.5 12 2.3 2.3 4.8-5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m11 12 9-9M16 7l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 6M4 4v6h6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  </svg>
+
+  <div class="demo" id="demo">
+    <canvas class="bg-net" id="bg-net" aria-hidden="true"></canvas>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <header class="masthead">
+      <a class="wordmark" href="#top" aria-label="DocuSearch AI">
+        <span class="wordmark-mark"><svg><use href="#i-doc"></use></svg></span>
+        <span><strong>DocuSearch AI</strong><small>Migración a Microsoft</small></span>
+      </a>
+      <p class="audience"><b>Mismo producto, datos gobernados</b> · recorrido guiado de unos 7 minutos</p>
+      <div class="masthead-actions">
+        <button class="icon-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell" id="top">
+      <aside class="rail" aria-label="Capítulos">
+        <nav class="chapters">
+          <p class="chapter-group">El punto de partida</p>
+          <button class="chapter is-active" type="button" data-go="0"><span class="chapter-num">00</span><span class="chapter-label">Inicio</span></button>
+          <button class="chapter" type="button" data-go="1"><span class="chapter-num">01</span><span class="chapter-label">Hoy</span></button>
+          <button class="chapter" type="button" data-go="2"><span class="chapter-num">02</span><span class="chapter-label">La clave</span></button>
+          <p class="chapter-group">La propuesta</p>
+          <button class="chapter" type="button" data-go="3"><span class="chapter-num">03</span><span class="chapter-label">Equivalencias</span></button>
+          <button class="chapter" type="button" data-go="4"><span class="chapter-num">04</span><span class="chapter-label">Modelos</span></button>
+          <button class="chapter" type="button" data-go="5"><span class="chapter-num">05</span><span class="chapter-label">Privacidad</span></button>
+          <p class="chapter-group">Gobernanza</p>
+          <button class="chapter" type="button" data-go="6"><span class="chapter-num">06</span><span class="chapter-label">Identidad y Purview</span></button>
+          <button class="chapter" type="button" data-go="7"><span class="chapter-num">07</span><span class="chapter-label">Qué aporta Purview</span></button>
+          <button class="chapter" type="button" data-go="8"><span class="chapter-num">08</span><span class="chapter-label">Lo que no cambia</span></button>
+          <p class="chapter-group">El camino</p>
+          <button class="chapter" type="button" data-go="9"><span class="chapter-num">09</span><span class="chapter-label">Plan por fases</span></button>
+          <button class="chapter" type="button" data-go="10"><span class="chapter-num">10</span><span class="chapter-label">Costes</span></button>
+          <button class="chapter" type="button" data-go="11"><span class="chapter-num">11</span><span class="chapter-label">Riesgos</span></button>
+          <p class="chapter-group">Para cerrar</p>
+          <button class="chapter" type="button" data-go="12"><span class="chapter-num">12</span><span class="chapter-label">Decisiones</span></button>
+          <button class="chapter" type="button" data-go="13"><span class="chapter-num">13</span><span class="chapter-label">Cierre</span></button>
+        </nav>
+        <p class="rail-note">Las escenas marcadas como <b>interactivas</b> responden a clics.</p>
+      </aside>
+
+      <div class="stage-wrap">
+        <main class="stage" id="stage" tabindex="-1">
+
+          <!-- 00 · Inicio -->
+          <section class="scene is-active" data-audio="assets/audio/00-inicio.mp3" data-duration="17364" aria-label="Inicio">
+            <div class="scene-inner hero">
+              <div class="scene-copy">
+                <p class="eyebrow">Propuesta de arquitectura · unos 7 minutos</p>
+                <h1>DocuSearch<br><em>con Microsoft.</em></h1>
+                <p class="lede">Todo el motor de IA puede pasar a <strong>Microsoft Foundry sin reescribir la aplicación</strong>. Y con Purview y Entra ID, cada pregunta y cada respuesta quedan bajo la gobernanza de datos de la organización.</p>
+                <div class="hero-actions">
+                  <button class="start-btn" type="button" data-action="start">Comenzar recorrido <svg><use href="#i-arrow"></use></svg></button>
+                  <span class="hero-note">Con narración · <b>avanza sola</b> · puedes pausar e interactuar</span>
+                </div>
+              </div>
+              <div class="ms-hero" aria-hidden="true" data-parallax>
+                <div class="ms-core" data-depth="6"><svg><use href="#i-doc"></use></svg><b>DocuSearch</b><small>Blazor · SQL Server</small></div>
+                <div class="ms-orbit"></div>
+                <div class="ms-sat s1" data-depth="22"><svg><use href="#i-user"></use></svg><b>Entra ID</b><small>identidad</small></div>
+                <div class="ms-sat s2" data-depth="16"><svg><use href="#i-cloud"></use></svg><b>Foundry</b><small>modelos</small></div>
+                <div class="ms-sat s3" data-depth="26"><svg><use href="#i-shield"></use></svg><b>Purview</b><small>gobernanza</small></div>
+                <div class="ms-sat s4" data-depth="12"><svg><use href="#i-search"></use></svg><b>Document Intelligence</b><small>OCR</small></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 01 · Hoy -->
+          <section class="scene" data-audio="assets/audio/01-hoy.mp3" data-duration="40188" aria-label="Hoy">
+            <div class="scene-inner leak" data-stepper data-sync-start="0.16" data-interval="3400">
+              <div class="scene-copy">
+                <p class="eyebrow">La pila actual</p>
+                <h2>Hoy los documentos<br><em>salen de casa.</em></h2>
+                <p class="lede">El texto viaja a <strong>tres proveedores externos sin un contrato de tratamiento de datos común</strong>. Pulsa cada flujo. <span class="lab-hint">Interactivo</span></p>
+                <ol class="flows">
+                  <li><button type="button" data-step><b>Generación</b><span>OpenCode → DeepSeek</span><em class="out">sale</em></button></li>
+                  <li><button type="button" data-step><b>Embeddings</b><span>Pinecone Inference</span><em class="out">sale</em></button></li>
+                  <li><button type="button" data-step><b>Índice vectorial</b><span>Pinecone (opcional)</span><em class="out">sale</em></button></li>
+                  <li><button type="button" data-step><b>Observabilidad</b><span>Langfuse (opcional)</span><em class="out">sale</em></button></li>
+                  <li><button type="button" data-step><b>Todo lo demás</b><span>Reordenación, PDF, identidad, gobernanza</span><em class="in">dentro</em></button></li>
+                </ol>
+              </div>
+              <div class="leak-map" aria-hidden="true">
+                <div class="perimeter"><span class="perimeter-label">Red corporativa</span>
+                  <div class="app-box"><svg><use href="#i-doc"></use></svg><b>DocuSearch</b></div>
+                  <div class="inside-chips"><i>Cross-encoder</i><i>PdfPig</i><i>Login TOTP</i><i>Bitácora</i></div>
+                </div>
+                <div class="vendor v0"><b>DeepSeek</b><small>pregunta y fragmentos autorizados</small></div>
+                <div class="vendor v1"><b>Pinecone</b><small>texto de cada página y cada pregunta</small></div>
+                <div class="vendor v2"><b>Pinecone</b><small>vectores y metadatos</small></div>
+                <div class="vendor v3"><b>Langfuse</b><small>metadatos de cada llamada</small></div>
+                <svg class="wires" viewBox="0 0 600 420" preserveAspectRatio="none">
+                  <path class="w w0" d="M250 210 C 360 210, 380 60, 470 60"/>
+                  <path class="w w1" d="M250 210 C 360 210, 390 160, 470 160"/>
+                  <path class="w w2" d="M250 210 C 360 210, 390 260, 470 260"/>
+                  <path class="w w3" d="M250 210 C 360 210, 380 360, 470 360"/>
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 · La clave -->
+          <section class="scene" data-audio="assets/audio/02-clave.mp3" data-duration="25308" aria-label="La clave">
+            <div class="scene-inner keyidea" data-stepper data-sync-start="0.2" data-interval="2800">
+              <div class="scene-copy">
+                <p class="eyebrow">La idea clave</p>
+                <h2>El primer paso no es el modelo.<br><em>Es el inicio de sesión.</em></h2>
+                <p class="lede">Purview aporta la gobernanza, pero <strong>solo aplica sus políticas a llamadas hechas con la identidad del usuario en Entra ID</strong>.</p>
+              </div>
+              <div class="chain">
+                <button type="button" class="link-node" data-step><svg><use href="#i-user"></use></svg><b>Persona</b><small>entra en DocuSearch</small></button>
+                <i class="chain-arrow"></i>
+                <button type="button" class="link-node" data-step><svg><use href="#i-key"></use></svg><b>Entra ID</b><small>SSO y MFA corporativos: emite su token</small></button>
+                <i class="chain-arrow"></i>
+                <button type="button" class="link-node" data-step><svg><use href="#i-cloud"></use></svg><b>Foundry</b><small>el modelo recibe la llamada con ese token</small></button>
+                <i class="chain-arrow"></i>
+                <button type="button" class="link-node gold" data-step><svg><use href="#i-shield"></use></svg><b>Purview</b><small>sabe quién preguntó y aplica las políticas</small></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 · Equivalencias -->
+          <section class="scene" data-audio="assets/audio/03-equivalencias.mp3" data-duration="36612" aria-label="Equivalencias">
+            <div class="scene-inner swap-scene" data-stepper data-sync-start="0.1" data-interval="2600">
+              <div class="risks-head">
+                <div>
+                  <p class="eyebrow">Equivalencias en Microsoft</p>
+                  <h2>Pieza por pieza.<br><em>Sin reescribir la aplicación.</em></h2>
+                </div>
+                <p class="lede"><span>Pulsa una pieza para ver su sustituto. Todo es GA salvo dos piezas en <i>preview</i>.</span> <span class="lab-hint">Interactivo</span></p>
+              </div>
+              <div class="swaps">
+                <button type="button" class="swap" data-step><span class="from">Login propio con TOTP</span><span class="to">Entra ID<small>SSO, MFA, acceso condicional</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">OpenCode + DeepSeek</span><span class="to">Azure OpenAI en Foundry<small>despliegue Data Zone</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">LangChain y LangGraph</span><span class="to">Microsoft Agent Framework<small>.NET, grafos y MCP</small></span><span class="meta"><em class="pv">prerelease</em><i class="effort e3" title="Esfuerzo alto"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">Embeddings de Pinecone</span><span class="to">text-embedding-3<small>en Foundry, Data Zone Europa</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio: reindexar"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">Índice de Pinecone</span><span class="to">SQL Server con VECTOR<small>o Azure AI Search</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">Cross-encoder local</span><span class="to">Cohere-rerank-v4.0<small>opcional: el local no saca datos</small></span><span class="meta"><em class="ga">GA</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">PdfPig sin OCR</span><span class="to">Document Intelligence<small>v4.0, Read o Layout</small></span><span class="meta"><em class="ga">GA</em><i class="effort e2" title="Esfuerzo medio"></i></span></button>
+                <button type="button" class="swap" data-step><span class="from">Langfuse</span><span class="to">Trazas de Foundry<small>Application Insights + AgentTraces</small></span><span class="meta"><em class="tbd">a verificar</em><i class="effort e1" title="Esfuerzo bajo"></i></span></button>
+              </div>
+              <p class="swap-legend"><span><i class="effort e1"></i>bajo</span><span><i class="effort e2"></i>medio</span><span><i class="effort e3"></i>alto</span> esfuerzo estimado</p>
+            </div>
+          </section>
+
+          <!-- 04 · Modelos -->
+          <section class="scene" data-audio="assets/audio/04-modelos.mp3" data-duration="32820" aria-label="Modelos">
+            <div class="scene-inner models" data-stepper data-sync-start="0.08" data-interval="3000">
+              <div class="scene-copy">
+                <p class="eyebrow">Modelos en Microsoft Foundry</p>
+                <h2>Pequeño para responder.<br><em>Grande para analizar.</em></h2>
+                <p class="lede">Todas las opciones están disponibles con <strong>Data Zone Standard en Europa</strong>. Elige un uso. <span class="lab-hint">Interactivo</span></p>
+                <div class="uses-list">
+                  <button type="button" data-step>Respuesta con citas</button>
+                  <button type="button" data-step>Resumen y análisis multiagente</button>
+                  <button type="button" data-step>Ficha del Catalogador AG-01</button>
+                  <button type="button" data-step>Embeddings del RAG</button>
+                  <button type="button" data-step>Reordenación</button>
+                  <button type="button" data-step>OCR con IA</button>
+                </div>
+              </div>
+              <div class="model-board">
+                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>deepseek-flash</code><small>vía OpenCode</small><p class="mp-label">En Foundry</p><code class="big">gpt-5.4-mini</code><small>o <code>DeepSeek-V4-Flash</code> vendido por Azure, para empezar sin cambiar de modelo</small></div>
+                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>deepseek-flash</code><small>en LangGraph</small><p class="mp-label">En Foundry</p><code class="big">gpt-5.4 · gpt-5.5</code><small>solo para resúmenes y análisis de varios documentos</small></div>
+                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>deepseek-flash</code><small>JSON estructurado</small><p class="mp-label">En Foundry</p><code class="big">gpt-5.4-mini</code><small>barato y fiable para fichas</small></div>
+                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>multilingual-e5-large</code><small>en Pinecone</small><p class="mp-label">En Foundry</p><code class="big">text-embedding-3</code><small>large o small; obliga a reindexar</small></div>
+                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>cross-encoder local</code><small>no saca datos</small><p class="mp-label">En Foundry</p><code class="big">Cohere-rerank-v4.0-fast</code><small>opcional</small></div>
+                <div class="model-panel" data-panel><p class="mp-label">Hoy</p><code>—</code><small>los escaneados quedan «Requiere OCR»</small><p class="mp-label">En Foundry</p><code class="big">mistral-ocr-4-0</code><small>o Document Intelligence</small></div>
+                <div class="zone" aria-hidden="true">
+                  <div class="zone-box"><span>Data Zone Europa</span><i></i><i></i><i></i></div>
+                  <p class="zone-note"><b>Phi-4</b> y <b>Llama 3.3</b> solo existen con despliegue <i>Global</i>: no sirven si se exige residencia.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 · Privacidad -->
+          <section class="scene" data-audio="assets/audio/05-privacidad.mp3" data-duration="29868" aria-label="Privacidad">
+            <div class="scene-inner privacy" data-stepper data-sync-start="0.14" data-interval="3600">
+              <div class="scene-copy">
+                <p class="eyebrow">Condiciones de uso de los datos</p>
+                <h2>Bajo contrato de Microsoft.<br><em>Con una decisión pendiente.</em></h2>
+                <p class="lede">Según la página de privacidad de Foundry, consultada el 08/12/2026.</p>
+              </div>
+              <div class="pledges">
+                <button type="button" class="pledge ok" data-step><span class="p-icon"><svg><use href="#i-shield"></use></svg></span><b>No se usan para entrenar</b><span>Preguntas, respuestas y embeddings no entrenan modelos ni mejoran servicios de terceros.</span></button>
+                <button type="button" class="pledge ok" data-step><span class="p-icon"><svg><use href="#i-lock"></use></svg></span><b>Se quedan en la zona</b><span>Con Data Zone EU se procesan solo en países de la UE; en reposo, en la geografía elegida.</span></button>
+                <button type="button" class="pledge warn" data-step><span class="p-icon"><svg><use href="#i-eye"></use></svg></span><b>Vigilancia de abusos</b><span>Microsoft conserva datos para detectarlos. La exención acaba para modelos publicados desde el <b>01/11/2026</b>; no se indica cuántos días se guardan.</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06 · Identidad y Purview -->
+          <section class="scene" data-audio="assets/audio/06-identidad.mp3" data-duration="24828" aria-label="Identidad y Purview">
+            <div class="scene-inner govswitch" data-stepper data-sync-start="0.4" data-interval="4200">
+              <div class="scene-copy">
+                <p class="eyebrow">La diferencia clave</p>
+                <h2>Con clave compartida, Purview mira.<br><em>Con Entra ID, gobierna.</em></h2>
+                <p class="lede">Cambia el modo de llamada y mira qué capacidades se encienden. <span class="lab-hint">Interactivo</span></p>
+                <div class="toggle" role="group" aria-label="Modo de llamada al modelo">
+                  <button type="button" data-step><svg><use href="#i-key"></use></svg>Clave de API compartida <small>como hoy</small></button>
+                  <button type="button" data-step><svg><use href="#i-user"></use></svg>Token de Entra ID <small>con el usuario</small></button>
+                </div>
+              </div>
+              <div class="caps">
+                <div class="cap base"><b>Auditoría</b><span>Registro de cada interacción</span></div>
+                <div class="cap base"><b>Explorador de actividad</b><span>Qué se pregunta y cuándo</span></div>
+                <div class="cap pol"><b>Retención</b><span>Plazos de conservación y borrado</span></div>
+                <div class="cap pol"><b>Etiquetas</b><span>Confidencialidad común con Office</span></div>
+                <div class="cap pol"><b>DLP</b><span>Bloquear preguntas con datos sensibles</span></div>
+                <div class="cap pol"><b>Riesgo interno</b><span>Señales de uso indebido por persona</span></div>
+                <p class="caps-verdict"><span class="v0">Purview <b>ve</b> pero no sabe quién preguntó.</span><span class="v1">Purview <b>gobierna</b> persona por persona.</span></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07 · Qué aporta Purview -->
+          <section class="scene" data-audio="assets/audio/07-purview.mp3" data-duration="31188" aria-label="Qué aporta Purview">
+            <div class="scene-inner pv" data-stepper data-sync-start="0.22" data-interval="3000">
+              <div class="risks-head">
+                <div>
+                  <p class="eyebrow">Gobernanza con Purview</p>
+                  <h2>Suma, no sustituye.</h2>
+                </div>
+                <p class="lede">A la izquierda, lo que aporta Purview. A la derecha, lo que DocuSearch ya tiene. <span class="lab-hint">Interactivo</span></p>
+              </div>
+              <div class="pv-grid">
+                <button type="button" class="pv-row" data-step><b>DSPM para IA</b><span class="pv-new">Inventario de apps y agentes, riesgos, datos sensibles en preguntas</span><span class="pv-have">Panel de consumo de IA e incidentes</span></button>
+                <button type="button" class="pv-row" data-step><b>Auditoría</b><span class="pv-new">Registro central, con el resto de la organización</span><span class="pv-have">Bitácora de solo inserción con antes y después</span></button>
+                <button type="button" class="pv-row" data-step><b>eDiscovery</b><span class="pv-new">Búsqueda de interacciones para casos legales</span><span class="pv-have">Exportación CSV de la bitácora</span></button>
+                <button type="button" class="pv-row" data-step><b>Retención</b><span class="pv-new">Plazos de conservación y borrado</span><span class="pv-have">Rutina LIMPIEZA de trazas y aprobaciones</span></button>
+                <button type="button" class="pv-row" data-step><b>Etiquetas</b><span class="pv-new">Clasificación común con Office y SharePoint</span><span class="pv-have">Nivel de confidencialidad propio</span></button>
+                <button type="button" class="pv-row gap" data-step><b>Clasificación</b><span class="pv-new">Detecta DNI, IBAN o datos de salud en el texto</span><span class="pv-have">No existe</span></button>
+                <button type="button" class="pv-row gap" data-step><b>DLP</b><span class="pv-new">Bloquea preguntas con datos sensibles</span><span class="pv-have">No existe</span></button>
+                <button type="button" class="pv-row" data-step><b>Riesgo interno</b><span class="pv-new">Señales de uso indebido por usuario</span><span class="pv-have">Alertas del auditor AG-05</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 08 · Lo que no cambia -->
+          <section class="scene" data-audio="assets/audio/08-se-queda.mp3" data-duration="31668" aria-label="Lo que no cambia">
+            <div class="scene-inner keep" data-stepper data-sync-start="0.3" data-interval="3200">
+              <div class="scene-copy">
+                <p class="eyebrow">Lo que no cambia</p>
+                <h2>La seguridad por documento<br><em>sigue en la aplicación.</em></h2>
+                <ul class="keep-list">
+                  <li>Aplicación <b>Blazor</b></li>
+                  <li><b>SQL Server</b> y sus datos</li>
+                  <li>Permisos por <b>rol, departamento y confidencialidad</b></li>
+                  <li>Verificador de citas <b>AG-02</b></li>
+                </ul>
+              </div>
+              <div class="gate-flow">
+                <button type="button" class="gf-step" data-step><span>1</span><b>Pregunta</b><small>la persona pregunta</small></button>
+                <button type="button" class="gf-step guard" data-step><span>2</span><b>Filtro RAG</b><small>solo fragmentos que puede ver, antes de enviar nada al modelo</small></button>
+                <button type="button" class="gf-step" data-step><span>3</span><b>Modelo en Foundry</b><small>redacta con lo autorizado</small></button>
+                <button type="button" class="gf-step guard" data-step><span>4</span><b>AG-02</b><small>revalida citas y permisos al final</small></button>
+                <p class="gf-note">Revocar un permiso en Azure AI Search espera a la siguiente actualización del índice. <b>La revalidación final de DocuSearch cubre ese hueco.</b></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 09 · Plan por fases -->
+          <section class="scene" data-audio="assets/audio/09-fases.mp3" data-duration="36540" aria-label="Plan por fases">
+            <div class="scene-inner phases" data-stepper data-sync-start="0.1" data-interval="3400">
+              <div class="risks-head">
+                <div>
+                  <p class="eyebrow">Plan de migración</p>
+                  <h2>Seis fases, cada una<br><em>con su puerta de salida.</em></h2>
+                </div>
+                <p class="lede">Cada fase es un PR y deja la aplicación funcionando. Pulsa una fase. <span class="lab-hint">Interactivo</span></p>
+              </div>
+              <div class="track">
+                <button type="button" class="ph" data-step><span>0</span><b>Decisiones</b></button>
+                <button type="button" class="ph key" data-step><span>1</span><b>Entra ID</b></button>
+                <button type="button" class="ph" data-step><span>2</span><b>Foundry</b></button>
+                <div class="ph-par">
+                  <button type="button" class="ph" data-step><span>3</span><b>Purview</b></button>
+                  <button type="button" class="ph" data-step><span>4</span><b>OCR</b></button>
+                  <small>en paralelo</small>
+                </div>
+                <button type="button" class="ph" data-step><span>5</span><b>.NET</b></button>
+              </div>
+              <div class="ph-panels">
+                <div class="ph-panel" data-panel><h3>0 · Decisiones previas</h3><p>Zona de datos (UE o EE. UU.), licencias de Microsoft 365, Entra ID y Purview, suscripción de Azure. Responsables: TI, protección de datos y dirección.</p><p class="gate">Puerta: zona y licencias aprobadas</p></div>
+                <div class="ph-panel" data-panel><h3>1 · Identidad con Entra ID</h3><p>Inicio de sesión OpenID Connect en Blazor; roles y departamentos desde grupos de Entra. Sustituye AuthService, TotpService y LoginThrottle; la bitácora registra el usuario de Entra.</p><p class="gate">Puerta: todos los usuarios entran con Entra</p></div>
+                <div class="ph-panel" data-panel><h3>2 · Modelos en Foundry</h3><p>Perfil de Azure OpenAI en AssistantRuntime con el token del usuario; se retiran OpenCode y DeepSeek directo. Embeddings text-embedding-3, reindexado completo y baja de Pinecone.</p><p class="gate">Puerta: --rag-eval igual o mejor que hoy</p></div>
+                <div class="ph-panel" data-panel><h3>3 · Gobernanza con Purview</h3><p>Activar Purview en Foundry: auditoría, DSPM para IA, retención y eDiscovery. Hacer corresponder los niveles de confidencialidad con etiquetas de Purview.</p><p class="gate">Puerta: las interacciones aparecen en Purview con su usuario</p></div>
+                <div class="ph-panel" data-panel><h3>4 · OCR de escaneados</h3><p>Document Intelligence (Read o Layout) en PdfProcessor para las páginas sin texto. Los expedientes «Requiere OCR» se reprocesan y entran en el RAG.</p><p class="gate">Puerta: ningún expediente pendiente de OCR</p></div>
+                <div class="ph-panel" data-panel><h3>5 · Orquestación en .NET</h3><p>Microsoft Agent Framework sustituye los workers de LangChain y LangGraph y el entorno Python. <code>PythonWorker:Resident</code> mantiene los actuales hasta entonces.</p><p class="gate">Condición: su paquete .NET deja de ser <i>prerelease</i></p></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 10 · Costes -->
+          <section class="scene" data-audio="assets/audio/10-costes.mp3" data-duration="31212" aria-label="Costes">
+            <div class="scene-inner costs">
+              <div class="risks-head">
+                <div>
+                  <p class="eyebrow">Costes</p>
+                  <h2>Sin importes todavía.<br><em>Con los factores claros.</em></h2>
+                </div>
+                <p class="lede"><span>Dependen del volumen de preguntas y de las licencias actuales. El registro de consumo de IA <strong>ya mide tokens por modelo</strong> para estimarlos.</span></p>
+              </div>
+              <div class="cost-grid">
+                <div class="cost up"><b>Modelos de Foundry</b><span>Por token de entrada y salida. Data Zone suele costar algo más que Global (a confirmar).</span></div>
+                <div class="cost up"><b>Embeddings</b><span>Por token al indexar y en cada pregunta. La reindexación inicial es un coste único.</span></div>
+                <div class="cost up"><b>Document Intelligence</b><span>Por página analizada, solo para los PDF sin texto.</span></div>
+                <div class="cost up"><b>Purview</b><span>Facturación por uso para políticas de IA; la auditoría entra en la licencia.</span></div>
+                <div class="cost up"><b>Entra ID</b><span>Incluido en Microsoft 365; el acceso condicional requiere P1. A confirmar con TI.</span></div>
+                <div class="cost down"><b>Pinecone y Langfuse</b><span>Se retiran: ahorro de sus suscripciones.</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 11 · Riesgos -->
+          <section class="scene" data-audio="assets/audio/11-riesgos.mp3" data-duration="31308" aria-label="Riesgos">
+            <div class="scene-inner risks-scene" data-stepper data-sync-start="0.12" data-interval="3600">
+              <div class="risks-head">
+                <div>
+                  <p class="eyebrow">Riesgos de la migración</p>
+                  <h2>Cada riesgo,<br><em>con su mitigación.</em></h2>
+                </div>
+                <p class="lede">Pulsa cada riesgo para ver cómo se gestiona. <span class="lab-hint">Interactivo</span></p>
+              </div>
+              <div class="risks">
+                <button type="button" class="risk" data-step><span class="lvl mid">Impacto temporal</span><b>Reindexar todo</b><span class="r-what">Cambiar de embeddings obliga a reindexar: el RAG no responde bien hasta terminar.</span><span class="r-fix"><code>--rag-reindex</code> y el inspector del índice ya existen; se hace fuera de horario.</span></button>
+                <button type="button" class="risk" data-step><span class="lvl mid">Calidad</span><b>Otro modelo, otras respuestas</b><span class="r-what">Puede bajar la calidad o cambiar el formato de las citas.</span><span class="r-fix">Comparar con <code>--rag-eval</code> antes y después; AG-02 bloquea citas inválidas.</span></button>
+                <button type="button" class="risk" data-step><span class="lvl lo">Técnico</span><b>Agent Framework en prerelease</b><span class="r-what">Su API .NET puede cambiar.</span><span class="r-fix">Mantener los workers Python hasta su versión estable.</span></button>
+                <button type="button" class="risk" data-step><span class="lvl lo">Técnico</span><b>Etiquetas en AI Search en preview</b><span class="r-what">No deben usarse en producción.</span><span class="r-fix">Seguir con el filtrado de permisos propio.</span></button>
+                <button type="button" class="risk" data-step><span class="lvl hi">Privacidad</span><b>Vigilancia de abusos</b><span class="r-what">Microsoft guarda una copia temporal de preguntas y respuestas.</span><span class="r-fix">Valorarlo con el responsable de protección de datos.</span></button>
+                <button type="button" class="risk" data-step><span class="lvl mid">Estrategia</span><b>Un solo proveedor</b><span class="r-what">Menos margen de negociación.</span><span class="r-fix">Mantener la abstracción de perfiles de modelo de <code>AssistantRuntime</code>.</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 12 · Decisiones -->
+          <section class="scene" data-audio="assets/audio/12-decisiones.mp3" data-duration="27372" aria-label="Decisiones">
+            <div class="scene-inner decisions" data-stepper data-sync-start="0.12" data-interval="3200">
+              <div class="scene-copy">
+                <p class="eyebrow">Decisiones pendientes</p>
+                <h2>Cinco preguntas<br><em>antes de empezar.</em></h2>
+                <p class="lede">Sus respuestas cierran la <strong>fase 0</strong>. Márcalas a medida que se resuelvan. <span class="lab-hint">Interactivo</span></p>
+                <p class="dq-count"><b data-dq-done>0</b> de 5 resueltas</p>
+              </div>
+              <ol class="dq">
+                <li><button type="button" data-step data-check><b>¿Qué zona de datos se exige?</b><span>UE, EE. UU. u otra: decide el despliegue y los modelos disponibles.</span></button></li>
+                <li><button type="button" data-step data-check><b>¿Hay Microsoft 365 con Entra ID y Purview?</b><span>Si no, el coste de la gobernanza cambia mucho.</span></button></li>
+                <li><button type="button" data-step data-check><b>¿SQL Server o SharePoint?</b><span>Con SharePoint, AI Search puede heredar sus permisos.</span></button></li>
+                <li><button type="button" data-step data-check><b>¿Se acepta la vigilancia de abusos?</b><span>Microsoft guardaría temporalmente preguntas y respuestas.</span></button></li>
+                <li><button type="button" data-step data-check><b>¿Qué volumen mensual se presupuesta?</b><span>Preguntas y páginas nuevas al mes.</span></button></li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- 13 · Cierre -->
+          <section class="scene" data-audio="assets/audio/13-cierre.mp3" data-duration="19380" aria-label="Cierre">
+            <div class="scene-inner closing">
+              <p class="eyebrow">Recomendación</p>
+              <h2>El mismo DocuSearch.<br><em>Con los datos gobernados.</em></h2>
+              <ol class="order">
+                <li><b>Identidad</b><span>Entra ID</span></li>
+                <li><b>Modelos</b><span>Foundry, Data Zone</span></li>
+                <li><b>Gobernanza</b><span>Purview</span></li>
+                <li><b>Datos y RAG</b><span>SQL VECTOR + OCR</span></li>
+                <li><b>Orquestación</b><span>Agent Framework</span></li>
+              </ol>
+              <div class="closing-actions">
+                <a class="start-btn" href="https://claude.ai/artifact/GNW2wgCZ556zK9nYTeNVKZ" target="_blank" rel="noopener">Leer el análisis completo <svg><use href="#i-arrow"></use></svg></a>
+                <button class="ghost-btn" type="button" data-go="0">Volver a empezar</button>
+              </div>
+              <p class="closing-note">Fuentes: Microsoft Learn, consultado el 08/12/2026 · pila actual según el código de DocuSearch AI · <b>siguiente paso: fase 0</b></p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <footer class="controls" aria-label="Controles">
+      <button class="nav-btn" type="button" data-action="prev" aria-label="Escena anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+      <button class="nav-btn play-btn" type="button" data-action="toggle" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg></button>
+      <div class="progress-shell">
+        <div class="scene-progress" role="progressbar" aria-label="Progreso de la escena" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <div class="tour-progress" aria-hidden="true"><span id="tour-fill"></span></div>
+        <div class="scene-meta"><span><strong id="current-label">Inicio</strong> · <span id="current-index">00 / 13</span></span><span id="next-label">Pulsa comenzar</span></div>
+      </div>
+      <button class="nav-btn audio-btn" type="button" data-action="mute" aria-label="Silenciar narración" aria-pressed="false" title="Silenciar narración"><svg><use href="#i-sound"></use></svg></button>
+      <button class="nav-btn" type="button" data-action="replay" aria-label="Repetir narración de la escena" title="Repetir narración"><svg><use href="#i-replay"></use></svg></button>
+      <button class="next-btn" type="button" data-action="next">Siguiente <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+      <button class="nav-btn" type="button" data-action="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </footer>
+  </div>
+
+  <script src="demo.js"></script>
+</body>
+</html>
